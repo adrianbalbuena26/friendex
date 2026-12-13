@@ -1,0 +1,26 @@
+name: friendex
+description: Friendex — Private, 100% local on-device Pokédex for the people in your life.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  google_fonts: ^6.2.1
+  idb_shim: ^2.6.0
+  image: ^4.3.0
+  archive: ^3.6.1
+  web: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/bg_sky_meadow.jpg

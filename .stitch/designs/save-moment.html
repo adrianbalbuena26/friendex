@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Friendex â€” Save a Moment</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed": "#ffdbcd",
+            "secondary-fixed": "#d6e3ff",
+            "surface-tint": "#9c4416",
+            "error": "#ba1a1a",
+            "on-primary-fixed": "#360f00",
+            "outline-variant": "#dcc1b6",
+            "primary-container": "#b85a2b",
+            "on-primary": "#ffffff",
+            "tertiary-fixed-dim": "#f5be44",
+            "surface-variant": "#eae2cd",
+            "error-container": "#ffdad6",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#fbf3dd",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#fff9ed",
+            "outline": "#897269",
+            "on-primary-fixed-variant": "#7c2e00",
+            "on-tertiary-fixed-variant": "#5c4200",
+            "surface-container-high": "#f0e8d2",
+            "on-secondary-fixed": "#001b3e",
+            "on-secondary-fixed-variant": "#114688",
+            "on-tertiary-container": "#fffbff",
+            "on-background": "#1f1c0e",
+            "secondary-fixed-dim": "#aac7ff",
+            "on-primary-container": "#fffbff",
+            "on-tertiary-fixed": "#261900",
+            "secondary-container": "#8bb4fd",
+            "on-surface-variant": "#56433b",
+            "secondary": "#315ea1",
+            "tertiary-fixed": "#ffdea2",
+            "tertiary-container": "#966e00",
+            "on-secondary": "#ffffff",
+            "inverse-surface": "#343022",
+            "on-tertiary": "#ffffff",
+            "inverse-on-surface": "#f8f0da",
+            "surface-container": "#f5edd8",
+            "primary": "#984214",
+            "tertiary": "#775600",
+            "inverse-primary": "#ffb595",
+            "surface-dim": "#e1dac4",
+            "on-secondary-container": "#0e4486",
+            "background": "#fff9ed",
+            "on-surface": "#1f1c0e",
+            "surface": "#fff9ed",
+            "on-error": "#ffffff",
+            "primary-fixed-dim": "#ffb595",
+            "surface-container-highest": "#eae2cd"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-sm": "8px",
+            "space-xl": "24px",
+            "space-xs": "4px",
+            "gutter": "12px",
+            "space-md": "12px",
+            "space-lg": "16px",
+            "margin": "16px"
+          },
+          "fontFamily": {
+            "screen-title": [
+              "Space Mono"
+            ],
+            "section-pill": [
+              "Space Mono"
+            ],
+            "card-title": [
+              "Space Mono"
+            ],
+            "body": [
+              "IBM Plex Sans"
+            ],
+            "micro-badge": [
+              "Space Mono"
+            ]
+          },
+          "fontSize": {
+            "screen-title": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "letterSpacing": "0.04em",
+                "fontWeight": "700"
+              }
+            ],
+            "section-pill": [
+              "11px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.10em",
+                "fontWeight": "700"
+              }
+            ],
+            "card-title": [
+              "15px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "700"
+              }
+            ],
+            "body": [
+              "13px",
+              {
+                "lineHeight": "1.45",
+                "fontWeight": "400"
+              }
+            ],
+            "micro-badge": [
+              "10px",
+              {
+                "lineHeight": "14px",
+                "letterSpacing": "0.08em",
+                "fontWeight": "700"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    * {
+      box-shadow: none !important;
+    }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .pixel-cursor {
+      animation: blink 1s steps(1, end) infinite;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-dim text-on-background font-body min-h-screen flex items-center justify-center p-0 sm:p-space-lg antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- Mobile Handheld Viewport Frame (390x844) -->
+<div class="relative w-full max-w-[390px] h-[844px] bg-background border-0 sm:border-2 sm:border-on-primary-fixed overflow-hidden flex flex-col justify-between">
+<!-- 1. Subtle Dimmed Background: Friendex Home Screen Preview -->
+<div aria-hidden="true" class="absolute inset-0 bg-background flex flex-col justify-between pointer-events-none select-none opacity-45">
+<!-- Dimmed Top HUD -->
+<div class="w-full px-space-lg py-space-sm border-b-2 border-on-primary-fixed bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-on-primary-fixed text-[18px]">menu</span>
+<span class="font-screen-title text-screen-title text-on-primary-fixed">Friendex</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="px-space-xs py-[2px] border-2 border-on-primary-fixed bg-secondary-fixed text-on-secondary-fixed font-micro-badge text-micro-badge rounded whitespace-nowrap">DEX #18</span>
+<span class="px-space-xs py-[2px] border-2 border-on-primary-fixed bg-tertiary-fixed text-on-tertiary-fixed font-micro-badge text-micro-badge rounded whitespace-nowrap">â˜… 6</span>
+</div>
+</div>
+<!-- Dimmed Home Content -->
+<div class="flex-1 px-space-lg py-space-md space-y-space-md overflow-hidden">
+<div class="w-full h-36 border-2 border-on-primary-fixed bg-surface-container-high rounded-lg p-space-sm flex items-end justify-between">
+<span class="font-micro-badge text-micro-badge text-on-surface-variant">COZY TOWN â€¢ DAY 18</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="px-space-sm py-[2px] border-2 border-on-primary-fixed bg-surface-container-low font-section-pill text-section-pill text-on-primary-fixed rounded whitespace-nowrap">UPCOMING</span>
+<div class="h-[2px] flex-1 bg-on-primary-fixed"></div>
+</div>
+<div class="w-full h-16 border-2 border-on-primary-fixed bg-surface-container-highest rounded-lg"></div>
+<div class="w-full h-16 border-2 border-on-primary-fixed bg-surface-container-highest rounded-lg"></div>
+</div>
+<!-- Dimmed Bottom Nav -->
+<div class="w-full px-space-md py-space-sm border-t-2 border-on-primary-fixed bg-surface-container-low flex justify-around items-center">
+<div class="flex flex-col items-center text-on-primary-fixed">
+<span class="material-symbols-outlined text-[18px]">cottage</span>
+<span class="font-micro-badge text-micro-badge">Home</span>
+</div>
+<div class="flex flex-col items-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">group</span>
+<span class="font-micro-badge text-micro-badge">People</span>
+</div>
+<div class="flex flex-col items-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">history_edu</span>
+<span class="font-micro-badge text-micro-badge">Timeline</span>
+</div>
+</div>
+</div>
+<!-- Warm Dimming Overlay -->
+<div aria-hidden="true" class="absolute inset-0 bg-on-background/20 pointer-events-none"></div>
+<!-- Foreground Interactive Layer -->
+<div class="relative z-10 flex flex-col justify-between h-full">
+<!-- Top Area: Quiet Confirmation Pill -->
+<div class="pt-space-md px-space-lg flex justify-center">
+<div class="inline-flex items-center gap-space-xs px-space-sm py-[4px] bg-surface-container-low border-2 border-on-primary-fixed rounded-lg">
+<span class="w-2 h-2 bg-secondary border border-on-primary-fixed inline-block shrink-0"></span>
+<span class="font-micro-badge text-micro-badge text-on-primary-fixed whitespace-nowrap">Saved to People &amp; Timeline â€¢ Maya 5d streak</span>
+</div>
+</div>
+<!-- 2. Floating Quick-Capture Card -->
+<div class="px-space-md my-auto">
+<div class="w-full bg-surface-container-high border-2 border-on-primary-fixed rounded-lg p-space-md flex flex-col gap-space-sm">
+<!-- Card Header Row -->
+<div class="flex items-center justify-between gap-space-xs">
+<h1 class="font-screen-title text-screen-title text-on-primary-fixed whitespace-nowrap">SAVE A MOMENT</h1>
+<div class="flex items-center gap-space-xs">
+<!-- 2-Option Segmented Toggle -->
+<div class="inline-flex border-2 border-on-primary-fixed rounded overflow-hidden bg-surface-container-low">
+<button class="px-space-sm py-[3px] bg-primary-container text-on-primary-container font-micro-badge text-micro-badge whitespace-nowrap border-r-2 border-on-primary-fixed transition-transform active:translate-y-[1px]" id="toggle-inperson" onclick="setCaptureMode('inperson')" type="button">IN-PERSON</button>
+<button class="px-space-sm py-[3px] bg-surface-container-low text-on-surface-variant font-micro-badge text-micro-badge whitespace-nowrap transition-transform active:translate-y-[1px]" id="toggle-noteonly" onclick="setCaptureMode('noteonly')" type="button">NOTE ONLY</button>
+</div>
+<!-- Close Button -->
+<button aria-label="Close" class="w-7 h-7 flex items-center justify-center bg-surface-container-low border-2 border-on-primary-fixed rounded text-on-primary-fixed hover:bg-surface-container-highest active:translate-y-[1px]" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div>
+<!-- Who Did You See? Input & Suggestions -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-section-pill text-section-pill text-on-primary-fixed whitespace-nowrap">WHO DID YOU SEE?</label>
+<!-- Input Box with Floating Participant Pills & Ghost Completion -->
+<div class="w-full min-h-[38px] bg-surface-container-low border-2 border-on-primary-fixed rounded px-space-sm py-[5px] flex flex-wrap items-center gap-space-xs">
+<span class="inline-flex items-center gap-1 px-space-xs py-[2px] bg-surface-container-highest border-2 border-on-primary-fixed rounded font-micro-badge text-micro-badge text-on-primary-fixed whitespace-nowrap">
+                Maya
+                <button class="text-on-surface-variant hover:text-on-primary-fixed leading-none" onclick="this.parentElement.remove()" type="button">Ã—</button>
+</span>
+<span class="inline-flex items-center gap-1 px-space-xs py-[2px] bg-surface-container-highest border-2 border-on-primary-fixed rounded font-micro-badge text-micro-badge text-on-primary-fixed whitespace-nowrap">
+                Kenji
+                <button class="text-on-surface-variant hover:text-on-primary-fixed leading-none" onclick="this.parentElement.remove()" type="button">Ã—</button>
+</span>
+<div class="inline-flex items-center font-body text-body text-on-background">
+<span class="font-medium">Be</span><span class="inline-block w-[2px] h-4 bg-primary-container pixel-cursor mx-[1px]"></span><span class="text-outline">a</span>
+</div>
+</div>
+<!-- Single-Line Suggestion Strip -->
+<div class="flex items-center gap-space-xs overflow-x-auto no-scrollbar">
+<button class="inline-flex items-center px-space-sm py-[3px] bg-secondary-fixed border-2 border-on-primary-fixed rounded font-micro-badge text-micro-badge text-on-secondary-fixed whitespace-nowrap active:translate-y-[1px]" type="button">#003 Bea</button>
+<button class="inline-flex items-center px-space-sm py-[3px] bg-surface-container-low border-2 border-on-primary-fixed rounded font-micro-badge text-micro-badge text-on-primary-fixed whitespace-nowrap active:translate-y-[1px]" type="button">+ New 'Be...'</button>
+</div>
+</div>
+<!-- Inline Detail Chips Row -->
+<div class="flex items-center gap-space-xs overflow-x-auto no-scrollbar py-[2px]">
+<button class="inline-flex items-center gap-1 px-space-sm py-[4px] bg-primary-fixed border-2 border-on-primary-fixed rounded font-micro-badge text-micro-badge text-on-primary-fixed whitespace-nowrap shrink-0 active:translate-y-[1px]" type="button">
+<span class="material-symbols-outlined text-[13px]">location_on</span>
+              Yardstick Coffee
+            </button>
+<button class="inline-flex items-center gap-1 px-space-sm py-[4px] bg-primary-fixed border-2 border-on-primary-fixed rounded font-micro-badge text-micro-badge text-on-primary-fixed whitespace-nowrap shrink-0 active:translate-y-[1px]" type="button">
+<span class="material-symbols-outlined text-[13px]">edit</span>
+              Note
+            </button>
+<button class="inline-flex items-center gap-1 px-space-sm py-[4px] bg-surface-container-low border-2 border-on-primary-fixed rounded font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap shrink-0 active:translate-y-[1px]" type="button">
+<span class="material-symbols-outlined text-[13px]">photo_camera</span>
+              Photos 2/4
+            </button>
+<button class="inline-flex items-center gap-1 px-space-sm py-[4px] bg-surface-container-low border-2 border-on-primary-fixed rounded font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap shrink-0 active:translate-y-[1px]" type="button">
+<span class="material-symbols-outlined text-[13px]">notifications</span>
+              Follow-up
+            </button>
+</div>
+<!-- Inline Note & Photo Strip -->
+<div class="flex flex-col gap-space-sm">
+<textarea class="w-full bg-surface-container-low border-2 border-on-primary-fixed rounded p-space-sm font-body text-body text-on-background resize-none focus:outline-none focus:ring-0 focus:border-on-primary-fixed" rows="3">Caught up over oat cortadosâ€”Maya is excited for her birthday dinner on Wednesday.</textarea>
+<!-- Photo Thumbnails + Add Slot -->
+<div class="flex items-center gap-space-sm">
+<div class="w-12 h-12 border-2 border-on-primary-fixed rounded overflow-hidden bg-surface-container-low shrink-0">
+<img class="w-full h-full object-cover" data-alt="A cozy 16-bit retro pixel-RPG style illustration of two warm ceramic oat cortado cups on a wooden cafe table, soft morning sunlight, warm cream parchment and biscuit-tan palette, espresso brown outlines, flat 2D aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBrLcIUfcyGnvyvFv14rylDuI0fKsx0V-x2Q1u3lbCUgi00XJn2bHAXvHJ950zIOCo_i55nJxTas5ZhAT00bWpUMd04sYv3AZ1PcsDlFk3R5o8hUFeazP-yraTCRLIjQW-9NLnyOOcdgHl6SF5KQZSvVUEm8dKGzzDkVFSyABIVjFgp0Ij3TmoCUI-NXxk8ji41mPYxSK8xjQLUsqySGSoJ1MTeoIZ5ooilNyMk8hjXJXNs5XM9QEGWF-ypm_Y29tw"/>
+</div>
+<div class="w-12 h-12 border-2 border-on-primary-fixed rounded overflow-hidden bg-surface-container-low shrink-0">
+<img class="w-full h-full object-cover" data-alt="A warm 16-bit retro pixel-RPG style illustration of a cozy neighborhood coffee shop counter with warm pastries, potted plants, and soft golden lighting, warm cream and terracotta palette, flat 2D espresso brown outlines." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNy_t1adJwxoy1Pk9K95xtrAjuQ-vzmCQuCtbM13QGfEgHUa6nzmvku5R_fFGvyKvIKavARWp-bJnX2o36dRKno6WwIPQv17LkNCGBXwWyRf-IPqnhpb7NvePDesKLEW1MballBG-sW4keeMCpmPqMVGQOAb22v61AfRYdxCjbWV8mi_fYYcILHBCl0P2qSCESrzOzRBjOY6jpjM4oTpRQLjqOJ8QMdm2k3VElkjszkaBJU5C5CWICW3QYk45rIyY"/>
+</div>
+<button class="w-12 h-12 border-2 border-dashed border-on-primary-fixed rounded bg-surface-container-low flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest shrink-0 active:translate-y-[1px]" type="button">
+<span class="font-micro-badge text-micro-badge leading-tight">+</span>
+<span class="font-micro-badge text-micro-badge leading-tight">PHOTO</span>
+</button>
+</div>
+</div>
+<!-- Primary Save Footer Row -->
+<div class="flex items-center justify-between pt-space-xs border-t-2 border-on-primary-fixed">
+<div class="inline-flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+<span class="font-micro-badge text-micro-badge whitespace-nowrap">ON-DEVICE ONLY</span>
+</div>
+<button class="px-space-lg py-space-sm bg-primary-container text-on-primary-container border-2 border-on-primary-fixed rounded font-micro-badge text-micro-badge whitespace-nowrap active:translate-y-[1px]" type="button">SAVE MOMENT</button>
+</div>
+</div>
+</div>
+<!-- 3. Compact Mobile Keyboard Placeholder Dock -->
+<div class="w-full bg-surface-container-highest border-t-2 border-on-primary-fixed px-space-xs pt-space-sm pb-space-md flex flex-col gap-[6px] select-none">
+<!-- Row 1 -->
+<div class="grid grid-cols-10 gap-[4px]">
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">Q</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">W</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">E</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">R</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">T</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">Y</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">U</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">I</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">O</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">P</div>
+</div>
+<!-- Row 2 -->
+<div class="grid grid-cols-9 gap-[4px] px-space-md">
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">A</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">S</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">D</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">F</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">G</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">H</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">J</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">K</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">L</div>
+</div>
+<!-- Row 3 -->
+<div class="flex items-center gap-[4px]">
+<div class="w-10 h-8 bg-surface-container-high border-2 border-on-primary-fixed rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-[15px] text-on-primary-fixed">shift</span>
+</div>
+<div class="flex-1 grid grid-cols-7 gap-[4px]">
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">Z</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">X</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">C</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">V</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">B</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">N</div>
+<div class="h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">M</div>
+</div>
+<div class="w-10 h-8 bg-surface-container-high border-2 border-on-primary-fixed rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-[15px] text-on-primary-fixed">backspace</span>
+</div>
+</div>
+<!-- Row 4 -->
+<div class="flex items-center gap-[4px]">
+<div class="w-14 h-8 bg-surface-container-high border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-fixed">123</div>
+<div class="flex-1 h-8 bg-surface-container-low border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-surface-variant">SPACE</div>
+<div class="w-16 h-8 bg-primary-container border-2 border-on-primary-fixed rounded flex items-center justify-center font-micro-badge text-micro-badge text-on-primary-container">DONE</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+    function setCaptureMode(mode) {
+      const inPersonBtn = document.getElementById('toggle-inperson');
+      const noteOnlyBtn = document.getElementById('toggle-noteonly');
+      if (mode === 'inperson') {
+        inPersonBtn.classList.add('bg-primary-container', 'text-on-primary-container');
+        inPersonBtn.classList.remove('bg-surface-container-low', 'text-on-surface-variant');
+        noteOnlyBtn.classList.add('bg-surface-container-low', 'text-on-surface-variant');
+        noteOnlyBtn.classList.remove('bg-primary-container', 'text-on-primary-container');
+      } else {
+        noteOnlyBtn.classList.add('bg-primary-container', 'text-on-primary-container');
+        noteOnlyBtn.classList.remove('bg-surface-container-low', 'text-on-surface-variant');
+        inPersonBtn.classList.add('bg-surface-container-low', 'text-on-surface-variant');
+        inPersonBtn.classList.remove('bg-primary-container', 'text-on-primary-container');
+      }
+    }
+  </script>
+</body></html>

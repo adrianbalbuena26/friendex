@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Friendex â€” People Directory</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container": "#f5edd8",
+            "tertiary-container": "#966e00",
+            "surface-container-high": "#f0e8d2",
+            "outline-variant": "#dcc1b6",
+            "secondary-fixed": "#d6e3ff",
+            "on-tertiary": "#ffffff",
+            "on-primary": "#ffffff",
+            "inverse-surface": "#343022",
+            "surface": "#fff9ed",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-error-container": "#93000a",
+            "surface-container-highest": "#eae2cd",
+            "secondary": "#315ea1",
+            "surface-tint": "#9c4416",
+            "on-background": "#1f1c0e",
+            "on-primary-fixed": "#360f00",
+            "on-tertiary-fixed-variant": "#5c4200",
+            "surface-variant": "#eae2cd",
+            "on-tertiary-container": "#fffbff",
+            "inverse-primary": "#ffb595",
+            "tertiary": "#775600",
+            "secondary-container": "#8bb4fd",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed": "#261900",
+            "on-surface": "#1f1c0e",
+            "primary": "#984214",
+            "on-primary-fixed-variant": "#7c2e00",
+            "surface-container-lowest": "#ffffff",
+            "primary-fixed": "#ffdbcd",
+            "on-secondary-fixed": "#001b3e",
+            "on-surface-variant": "#56433b",
+            "surface-bright": "#fff9ed",
+            "surface-dim": "#e1dac4",
+            "inverse-on-surface": "#f8f0da",
+            "on-secondary-container": "#0e4486",
+            "primary-fixed-dim": "#ffb595",
+            "secondary-fixed-dim": "#aac7ff",
+            "on-primary-container": "#fffbff",
+            "background": "#fff9ed",
+            "on-secondary": "#ffffff",
+            "tertiary-fixed": "#ffdea2",
+            "outline": "#897269",
+            "tertiary-fixed-dim": "#f5be44",
+            "on-secondary-fixed-variant": "#114688",
+            "primary-container": "#b85a2b",
+            "surface-container-low": "#fbf3dd"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "16px",
+            "space-md": "12px",
+            "gutter": "12px",
+            "space-xl": "24px",
+            "space-lg": "16px",
+            "space-sm": "8px",
+            "space-xs": "4px"
+          },
+          "fontFamily": {
+            "section-pill": [
+              "Space Mono"
+            ],
+            "screen-title": [
+              "Space Mono"
+            ],
+            "micro-badge": [
+              "Space Mono"
+            ],
+            "card-title": [
+              "Space Mono"
+            ],
+            "body": [
+              "IBM Plex Sans"
+            ]
+          },
+          "fontSize": {
+            "section-pill": [
+              "11px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.10em",
+                "fontWeight": "700"
+              }
+            ],
+            "screen-title": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "letterSpacing": "0.04em",
+                "fontWeight": "700"
+              }
+            ],
+            "micro-badge": [
+              "10px",
+              {
+                "lineHeight": "14px",
+                "letterSpacing": "0.08em",
+                "fontWeight": "700"
+              }
+            ],
+            "card-title": [
+              "15px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "700"
+              }
+            ],
+            "body": [
+              "13px",
+              {
+                "lineHeight": "1.45",
+                "fontWeight": "400"
+              }
+            ]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    * {
+      box-shadow: none !important;
+    }
+    .pixel-border {
+      border: 2px solid #46291A;
+    }
+    .pixel-border-b {
+      border-bottom: 2px solid #46291A;
+    }
+    .pixel-border-t {
+      border-top: 2px solid #46291A;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-background font-body min-h-screen flex justify-center items-start md:py-space-lg">
+<div class="w-full max-w-[390px] min-h-screen md:min-h-[844px] bg-[#FAF2DC] md:pixel-border flex flex-col relative overflow-hidden">
+<!-- Top Retro HUD Status Bar -->
+<header class="sticky top-0 z-40 w-full bg-[#F5E6C8] pixel-border-b px-space-lg py-space-sm flex justify-between items-center">
+<div class="flex items-center gap-space-sm">
+<button aria-label="Menu" class="w-8 h-8 bg-[#F7EBD2] pixel-border flex items-center justify-center text-[#46291A] active:translate-y-[1px] transition-transform duration-100" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="menu">menu</span>
+</button>
+<span class="font-screen-title text-screen-title text-[#46291A] tracking-tight font-bold">Friendex</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="bg-[#F7EBD2] pixel-border px-2.5 py-1 flex items-center gap-1.5 whitespace-nowrap">
+<span class="w-2 h-2 bg-secondary inline-block"></span>
+<span class="font-micro-badge text-micro-badge text-[#46291A] whitespace-nowrap">DEX 18 / 50</span>
+</div>
+<button class="bg-[#D87241] pixel-border px-2.5 py-1 text-on-primary font-micro-badge text-micro-badge whitespace-nowrap active:translate-y-[1px] transition-transform duration-100" type="button">
+          + NEW
+        </button>
+</div>
+</header>
+<!-- Main Scrollable Content -->
+<main class="flex-1 overflow-y-auto px-space-lg pt-space-md pb-28 space-y-space-md">
+<!-- Search & Type Filter Bar -->
+<section class="space-y-space-sm">
+<!-- Search Input -->
+<div class="w-full bg-[#F7EBD2] pixel-border flex items-center px-space-sm py-1.5 gap-space-sm">
+<span class="material-symbols-outlined text-[18px] text-[#46291A]" data-icon="search">search</span>
+<input class="w-full bg-transparent border-none p-0 text-body font-body text-[#46291A] placeholder:text-on-surface-variant focus:ring-0 focus:outline-none" id="searchInput" placeholder="Search name, cake, likes..." type="text"/>
+</div>
+<!-- Horizontal Scrollable Type Filter Pills -->
+<div class="flex items-center gap-space-sm overflow-x-auto no-scrollbar py-0.5" id="filterRow">
+<button class="filter-pill bg-[#D87241] text-on-primary pixel-border px-3 py-1 font-micro-badge text-micro-badge whitespace-nowrap shrink-0 active:translate-y-[1px] transition-transform duration-100" data-filter="ALL" type="button">
+            ALL
+          </button>
+<button class="filter-pill bg-[#F7EBD2] text-[#46291A] pixel-border px-3 py-1 font-micro-badge text-micro-badge whitespace-nowrap shrink-0 active:translate-y-[1px] transition-transform duration-100" data-filter="FAVORITES" type="button">
+            FAVORITES
+          </button>
+<button class="filter-pill bg-[#F7EBD2] text-[#46291A] pixel-border px-3 py-1 font-micro-badge text-micro-badge whitespace-nowrap shrink-0 active:translate-y-[1px] transition-transform duration-100" data-filter="FAMILY" type="button">
+            FAMILY
+          </button>
+<button class="filter-pill bg-[#F7EBD2] text-[#46291A] pixel-border px-3 py-1 font-micro-badge text-micro-badge whitespace-nowrap shrink-0 active:translate-y-[1px] transition-transform duration-100" data-filter="COLLEGE" type="button">
+            COLLEGE
+          </button>
+<button class="filter-pill bg-[#F7EBD2] text-[#46291A] pixel-border px-3 py-1 font-micro-badge text-micro-badge whitespace-nowrap shrink-0 active:translate-y-[1px] transition-transform duration-100" data-filter="WORK" type="button">
+            WORK
+          </button>
+<button class="filter-pill bg-[#F7EBD2] text-[#46291A] pixel-border px-3 py-1 font-micro-badge text-micro-badge whitespace-nowrap shrink-0 active:translate-y-[1px] transition-transform duration-100" data-filter="COFFEE" type="button">
+            COFFEE
+          </button>
+</div>
+<!-- Metadata Bar -->
+<div class="flex items-center justify-between pt-0.5">
+<span class="font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap" id="entryCount">18 ENTRIES</span>
+<button class="bg-[#F7EBD2] pixel-border px-2.5 py-0.5 font-micro-badge text-micro-badge text-[#46291A] whitespace-nowrap active:translate-y-[1px] transition-transform duration-100" id="sortToggle" type="button">
+            SORT: #ID
+          </button>
+</div>
+</section>
+<!-- PokÃ©dex People Directory List -->
+<section class="space-y-space-md" id="peopleList">
+<!-- Card 1: Maya Santos -->
+<article class="person-card bg-[#E5C79E] pixel-border p-space-sm flex items-center gap-space-md" data-fav="true" data-id="1" data-meetups="18" data-name="maya santos" data-tags="COLLEGE COFFEE">
+<div class="w-16 h-16 shrink-0 bg-[#F7EBD2] pixel-border overflow-hidden">
+<img alt="Maya Santos" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrA4vfIj_w76SyI3MKph9HzRSdaOJkohz8jQ9pjajCi_qDsEEVD50wja55W3Ky5-AquFAkW7YZActgteiUCZXCSG_9mC_RSCzFvT7KnrVEeI9bgchGF3BQYExKqoUKYA7qL3xK6zLn08ISpYxdk7KdGP-Rrj2aRyPdxABLXHOOk-gk7iDTdGeqeTFCyOMcErdFZUzU7lHvATlTS2L_9VqPEkYpgnczwXy4e52ZILEhS5OA"/>
+</div>
+<div class="flex-1 min-w-0 space-y-1">
+<div class="flex items-center justify-between gap-1">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap">#001</span>
+<h2 class="font-card-title text-card-title text-[#46291A] truncate">Maya Santos</h2>
+</div>
+<span class="material-symbols-outlined text-[16px] text-tertiary-container shrink-0" data-icon="star" data-weight="fill" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="bg-[#F7EBD2] pixel-border px-2 py-0.5 font-micro-badge text-micro-badge text-[#46291A] whitespace-nowrap">COLLEGE</span>
+<span class="bg-[#F7EBD2] pixel-border px-2 py-0.5 font-micro-badge text-micro-badge text-[#46291A] whitespace-nowrap">COFFEE</span>
+</div>
+<div class="flex items-center gap-2 pt-0.5">
+<span class="font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap">18x meetups</span>
+<span class="bg-tertiary-fixed pixel-border px-1.5 py-0.5 font-micro-badge text-micro-badge text-[#46291A] whitespace-nowrap">5d</span>
+</div>
+</div>
+<button aria-label="View Maya Santos" class="w-8 h-8 shrink-0 bg-[#F7EBD2] pixel-border flex items-center justify-center text-[#46291A] active:translate-y-[1px] transition-transform duration-100" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="chevron_right">chevron_right</span>
+</button>
+</article>
+<!-- Card 2: Kenji Sato -->
+<article class="person-card bg-[#E5C79E] pixel-border p-space-sm flex items-center gap-space-md" data-fav="true" data-id="2" data-meetups="14" data-name="kenji sato" data-tags="WORK RUNNER">
+<div class="w-16 h-16 shrink-0 bg-[#F7EBD2] pixel-border overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="16-bit retro pixel-art portrait headshot of a friendly young East Asian man named Kenji with short neat black hair, wearing a dark blue athletic zip-up jacket, smiling warmly. Centered bust-up sprite on a plain solid warm light-cream background (#F7EBD2), crisp pixel art style matching cozy retro RPG character sprites, flat 2D aesthetic, no frame or text." src="https://lh3.googleusercontent.com/aida-public/AB6AXuARWvLe6-tbg1MPDBuqR055mE_xBR4SR4C3kzxadwU-3nbwTNYfXj3GgudTSmzkxEHuBhfKgN2_r6PBqWRgtp2akSt5wpxxsnZGUkbkUGbFi8LcrDymPfK84kYKm_9ueWrfvj0OppdoBu4K-esoMhTBZf4dU44rUki3gy1nWigGvskoDVcUqlj2R2-E0iD2ssuAbClrFObGELLNnwwVucYjdazItV4-Zi7OO2rJJFGR0A6g8mhHDC2y5si6M8KTA6Q"/>
+</div>
+<div class="flex-1 min-w-0 space-y-1">
+<div class="flex items-center justify-between gap-1">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap">#002</span>
+<h2 class="font-card-title text-card-title text-[#46291A] truncate">Kenji Sato</h2>
+</div>
+<span class="material-symbols-outlined text-[16px] text-tertiary-container shrink-0" data-icon="star" data-weight="fill" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="bg-[#F7EBD2] pixel-border px-2 py-0.5 font-micro-badge text-micro-badge text-[#46291A] whitespace-nowrap">WORK</span>
+<span class="bg-[#F7EBD2] pixel-border px-2 py-0.5 font-micro-badge text-micro-badge text-[#46291A] whitespace-nowrap">RUNNER</span>
+</div>
+<div class="flex items-center gap-2 pt-0.5">
+<span class="font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap">14x meetups</span>
+<span class="bg-tertiary-fixed pixel-border px-1.5 py-0.5 font-micro-badge text-micro-badge text-[#46291A] whitespace-nowrap">3d</span>
+</div>
+</div>
+<button aria-label="View Kenji Sato" class="w-8 h-8 shrink-0 bg-[#F7EBD2] pixel-border flex items-center justify-center text-[#46291A] active:translate-y-[1px] transition-transform duration-100" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="chevron_right">chevron_right</span>
+</button>
+</article>
+<!-- Card 3: Bea Cruz -->
+<article class="person-card bg-[#E5C79E] pixel-border p-space-sm flex items-center gap-space-md" data-fav="true" data-id="3" data-meetups="12" data-name="bea cruz" data-tags="COLLEGE">
+<div class="w-16 h-16 shrink-0 bg-[#F7EBD2] pixel-border overflow-hidden">
+<img alt="Bea Cruz" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrDpCvqx7fU1ju5Hc8xz5v2FyO1UfmFOwpZKIFmq48hJ1-ZNAgAc_sbC8_xPW2AC80CrNA3B49WNiLpcS3zIrXiQPpJRMk5iCPQ8CKhkUBcjRDqibT0sMorj7IGonsrUcxXqJKfX9_4fBsAH0m78H5QBCB_a_euR0j1Ut_nLvSUxJQ-HR6kmYI4CkdAZmc92spzvnb5GD5V27VKesIwdHVII4juDUjwVnoNSNc5Bt87RlA"/>
+</div>
+<div class="flex-1 min-w-0 space-y-1">
+<div class="flex items-center justify-between gap-1">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap">#003</span>
+<h2 class="font-card-title text-card-title text-[#46291A] truncate">Bea Cruz</h2>
+</div>
+<span class="material-symbols-outlined text-[16px] text-tertiary-container shrink-0" data-icon="star" data-weight="fill" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="bg-[#F7EBD2] pixel-border px-2 py-0.5 font-micro-badge text-micro-badge text-[#46291A] whitespace-nowrap">COLLEGE</span>
+</div>
+<div class="flex items-center gap-2 pt-0.5">
+<span class="font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap">12x meetups</span>
+<span class="bg-tertiary-fixed pixel-border px-1.5 py-0.5 font-micro-badge text-micro-badge text-[#46291A] whitespace-nowrap">2d</span>
+</div>
+</div>
+<button aria-label="View Bea Cruz" class="w-8 h-8 shrink-0 bg-[#F7EBD2] pixel-border flex items-center justify-center text-[#46291A] active:translate-y-[1px] transition-transform duration-100" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="chevron_right">chevron_right</span>
+</button>
+</article>
+<!-- Card 4: Marco Reyes -->
+<article class="person-card bg-[#E5C79E] pixel-border p-space-sm flex items-center gap-space-md" data-fav="false" data-id="4" data-meetups="9" data-name="marco reyes" data-tags="FAMILY">
+<div class="w-16 h-16 shrink-0 bg-[#F7EBD2] pixel-border overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="16-bit retro pixel-art portrait headshot of a cheerful young man named Marco with curly dark brown hair, wearing a warm olive green casual collared shirt, smiling. Centered bust-up sprite on a plain solid warm light-cream background (#F7EBD2), crisp pixel art style matching cozy retro RPG character sprites, flat 2D aesthetic, no frame or text." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdQDoXCdqYpRN0o3towcpO3IF0NGHkDjzsFYtQFQ3vamaiujYILcDQozsxsJjBbRgeOx9A5GHgIYLCbjZS9OR-3GsJMVgF7GtHS8wmjTXB3tpMpvjjb6ksbjH_tMtD485usYzS3YQCOeDiAS5va_QyxLzRTYTWGNXfpyQi0RfYf935TbuhBgFofBVTx7Pk367iO_1xhhFyiK4mV8E3WVK3BrerxuK1AjwZGhU0a-Cfi2LoyOt4NHCZTYxF_EgQZjo"/>
+</div>
+<div class="flex-1 min-w-0 space-y-1">
+<div class="flex items-center justify-between gap-1">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap">#004</span>
+<h2 class="font-card-title text-card-title text-[#46291A] truncate">Marco Reyes</h2>
+</div>
+</div>
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="bg-[#F7EBD2] pixel-border px-2 py-0.5 font-micro-badge text-micro-badge text-[#46291A] whitespace-nowrap">FAMILY</span>
+</div>
+<div class="flex items-center gap-2 pt-0.5">
+<span class="font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap">9x meetups</span>
+<span class="bg-tertiary-fixed pixel-border px-1.5 py-0.5 font-micro-badge text-micro-badge text-[#46291A] whitespace-nowrap">1d</span>
+</div>
+</div>
+<button aria-label="View Marco Reyes" class="w-8 h-8 shrink-0 bg-[#F7EBD2] pixel-border flex items-center justify-center text-[#46291A] active:translate-y-[1px] transition-transform duration-100" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="chevron_right">chevron_right</span>
+</button>
+</article>
+<!-- Card 5: Tita Linda -->
+<article class="person-card bg-[#E5C79E] pixel-border p-space-sm flex items-center gap-space-md" data-fav="false" data-id="5" data-meetups="6" data-name="tita linda" data-tags="FAMILY">
+<div class="w-16 h-16 shrink-0 bg-[#F7EBD2] pixel-border overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="16-bit retro pixel-art portrait headshot of a warm-hearted older woman named Tita Linda with short salt-and-pepper hair, wearing small gold earrings and a cozy floral cream cardigan, smiling gently. Centered bust-up sprite on a plain solid warm light-cream background (#F7EBD2), crisp pixel art style matching cozy retro RPG character sprites, flat 2D aesthetic, no frame or text." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQynwjrCsh3_ZmV7a1YcDQYZR25Z6uEF9l1ns6m67PDLBo5AKdR2QYkPGg-S5XrY3uiAgDeDTQgZWNr6NoK87YJ1K7gV1vj2EbFjVrF9kRytEAEMz9nhv-0_AHSQGI-AYNrUpjDGvxwfE4_GcGFA7KuHEpvQTlAHG7Ff52AFkWOCqfhEFF7X1QLnF81rFlsCPQZwRq7z2nNhbwvdz07yJAwBGKloWhGVtSckniEuq5uwIsmF6q8pYh3iHIRNf2pHU"/>
+</div>
+<div class="flex-1 min-w-0 space-y-1">
+<div class="flex items-center justify-between gap-1">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap">#005</span>
+<h2 class="font-card-title text-card-title text-[#46291A] truncate">Tita Linda</h2>
+</div>
+</div>
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="bg-[#F7EBD2] pixel-border px-2 py-0.5 font-micro-badge text-micro-badge text-[#46291A] whitespace-nowrap">FAMILY</span>
+</div>
+<div class="flex items-center gap-2 pt-0.5">
+<span class="font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap">6x meetups</span>
+</div>
+</div>
+<button aria-label="View Tita Linda" class="w-8 h-8 shrink-0 bg-[#F7EBD2] pixel-border flex items-center justify-center text-[#46291A] active:translate-y-[1px] transition-transform duration-100" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="chevron_right">chevron_right</span>
+</button>
+</article>
+</section>
+</main>
+<!-- Floating Flat Quick-Capture Button -->
+<button aria-label="Quick capture" class="fixed bottom-20 right-4 md:absolute md:bottom-20 md:right-4 z-40 w-12 h-12 bg-[#D87241] pixel-border flex items-center justify-center text-on-primary active:translate-y-[1px] transition-transform duration-100" type="button">
+<span class="material-symbols-outlined text-[24px]" data-icon="add">add</span>
+</button>
+<!-- Bottom Pixel-Icon Navigation Bar -->
+<nav class="fixed bottom-0 left-0 md:sticky md:bottom-0 w-full z-50 bg-[#F5E6C8] pixel-border-t flex justify-around items-center px-space-md py-space-sm">
+<a class="flex flex-col items-center justify-center text-on-surface-variant pb-space-xs px-3 active:translate-y-[1px] transition-transform duration-100" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="cottage">cottage</span>
+<span class="font-micro-badge text-micro-badge mt-0.5">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#46291A] border-b-2 border-[#D87241] pb-space-xs px-3 active:translate-y-[1px] transition-transform duration-100" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="group" data-weight="fill" style="font-variation-settings: 'FILL' 1;">group</span>
+<span class="font-micro-badge text-micro-badge mt-0.5">People</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant pb-space-xs px-3 active:translate-y-[1px] transition-transform duration-100" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="history_edu">history_edu</span>
+<span class="font-micro-badge text-micro-badge mt-0.5">Timeline</span>
+</a>
+</nav>
+</div>
+<script>
+    (function () {
+      const searchInput = document.getElementById('searchInput');
+      const filterPills = document.querySelectorAll('.filter-pill');
+      const sortToggle = document.getElementById('sortToggle');
+      const peopleList = document.getElementById('peopleList');
+      const entryCount = document.getElementById('entryCount');
+
+      let activeFilter = 'ALL';
+      let sortBy = 'ID';
+
+      function applyFilters() {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        const cards = Array.from(peopleList.querySelectorAll('.person-card'));
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+          const name = card.dataset.name || '';
+          const tags = card.dataset.tags || '';
+          const isFav = card.dataset.fav === 'true';
+
+          const matchesQuery = !query || name.includes(query) || tags.toLowerCase().includes(query);
+          let matchesFilter = true;
+
+          if (activeFilter === 'FAVORITES') {
+            matchesFilter = isFav;
+          } else if (activeFilter !== 'ALL') {
+            matchesFilter = tags.split(' ').includes(activeFilter);
+          }
+
+          if (matchesQuery && matchesFilter) {
+            card.style.display = 'flex';
+            visibleCount++;
+          } else {
+            card.style.display = 'none';
+          }
+        });
+
+        if (activeFilter === 'ALL' && !query) {
+          entryCount.textContent = '18 ENTRIES';
+        } else {
+          entryCount.textContent = visibleCount + (visibleCount === 1 ? ' ENTRY' : ' ENTRIES');
+        }
+      }
+
+      searchInput.addEventListener('input', applyFilters);
+
+      filterPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          activeFilter = pill.dataset.filter;
+          filterPills.forEach(p => {
+            p.classList.remove('bg-[#D87241]', 'text-on-primary');
+            p.classList.add('bg-[#F7EBD2]', 'text-[#46291A]');
+          });
+          pill.classList.remove('bg-[#F7EBD2]', 'text-[#46291A]');
+          pill.classList.add('bg-[#D87241]', 'text-on-primary');
+          applyFilters();
+        });
+      });
+
+      sortToggle.addEventListener('click', () => {
+        const cards = Array.from(peopleList.querySelectorAll('.person-card'));
+        if (sortBy === 'ID') {
+          sortBy = 'MEETUPS';
+          sortToggle.textContent = 'SORT: MEETUPS';
+          cards.sort((a, b) => Number(b.dataset.meetups) - Number(a.dataset.meetups));
+        } else {
+          sortBy = 'ID';
+          sortToggle.textContent = 'SORT: #ID';
+          cards.sort((a, b) => Number(a.dataset.id) - Number(b.dataset.id));
+        }
+        cards.forEach(card => peopleList.appendChild(card));
+      });
+    })();
+  </script>
+</body></html>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Friendex â€” Timeline</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed-variant": "#5c4200",
+            "on-surface": "#1f1c0e",
+            "primary-fixed": "#ffdbcd",
+            "surface": "#fff9ed",
+            "surface-container-low": "#fbf3dd",
+            "inverse-primary": "#ffb595",
+            "surface-dim": "#e1dac4",
+            "secondary-fixed-dim": "#aac7ff",
+            "on-secondary": "#ffffff",
+            "on-error": "#ffffff",
+            "primary-container": "#b85a2b",
+            "error-container": "#ffdad6",
+            "on-secondary-fixed-variant": "#114688",
+            "secondary-container": "#8bb4fd",
+            "on-error-container": "#93000a",
+            "secondary": "#315ea1",
+            "on-primary": "#ffffff",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#f5be44",
+            "secondary-fixed": "#d6e3ff",
+            "on-secondary-fixed": "#001b3e",
+            "on-background": "#1f1c0e",
+            "background": "#fff9ed",
+            "tertiary-container": "#966e00",
+            "on-primary-container": "#fffbff",
+            "inverse-surface": "#343022",
+            "surface-tint": "#9c4416",
+            "tertiary": "#775600",
+            "outline-variant": "#dcc1b6",
+            "primary-fixed-dim": "#ffb595",
+            "on-tertiary-container": "#fffbff",
+            "surface-bright": "#fff9ed",
+            "surface-container": "#f5edd8",
+            "on-tertiary-fixed": "#261900",
+            "inverse-on-surface": "#f8f0da",
+            "on-surface-variant": "#56433b",
+            "surface-variant": "#eae2cd",
+            "on-primary-fixed": "#360f00",
+            "surface-container-high": "#f0e8d2",
+            "primary": "#984214",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "surface-container-highest": "#eae2cd",
+            "outline": "#897269",
+            "tertiary-fixed": "#ffdea2",
+            "on-secondary-container": "#0e4486",
+            "on-primary-fixed-variant": "#7c2e00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-md": "12px",
+            "space-sm": "8px",
+            "space-xs": "4px",
+            "space-xl": "24px",
+            "space-lg": "16px",
+            "margin": "16px",
+            "gutter": "12px"
+          },
+          "fontFamily": {
+            "card-title": ["Space Mono"],
+            "screen-title": ["Space Mono"],
+            "micro-badge": ["Space Mono"],
+            "section-pill": ["Space Mono"],
+            "body": ["IBM Plex Sans"]
+          },
+          "fontSize": {
+            "card-title": ["15px", { "lineHeight": "22px", "fontWeight": "700" }],
+            "screen-title": ["16px", { "lineHeight": "24px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "micro-badge": ["10px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+            "section-pill": ["11px", { "lineHeight": "16px", "letterSpacing": "0.10em", "fontWeight": "700" }],
+            "body": ["13px", { "lineHeight": "1.45", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-dim text-on-surface font-body min-h-screen flex justify-center">
+<!-- Mobile Handheld Frame -->
+<div class="w-full max-w-[390px] min-h-screen bg-background flex flex-col relative border-x-2 border-on-surface">
+<!-- 1. Top Retro HUD Header Bar -->
+<header class="sticky top-0 z-40 w-full bg-surface-container-low border-b-2 border-on-surface px-space-lg py-space-sm flex justify-between items-center">
+<button aria-label="Menu" class="w-8 h-8 bg-surface border-2 border-on-surface flex items-center justify-center hover:bg-surface-container-high active:translate-y-[1px] transition-transform duration-100" type="button">
+<span class="material-symbols-outlined text-on-surface text-[18px]">menu</span>
+</button>
+<h1 class="font-screen-title text-screen-title text-on-surface tracking-wider">Timeline</h1>
+<button class="h-8 px-space-sm bg-tertiary-fixed-dim border-2 border-on-surface flex items-center gap-1 hover:bg-tertiary-fixed active:translate-y-[1px] transition-transform duration-100" type="button">
+<span class="material-symbols-outlined text-on-tertiary-fixed text-[16px]">auto_stories</span>
+<span class="font-micro-badge text-micro-badge text-on-tertiary-fixed whitespace-nowrap">RECAP</span>
+</button>
+</header>
+<!-- Main Scrollable Canvas -->
+<main class="flex-1 px-space-lg pt-space-lg pb-28 flex flex-col gap-space-lg">
+<!-- 2. Interactive Week Strip & Pixel Activity Calendar Panel -->
+<section aria-label="Activity Calendar" class="bg-tertiary-fixed border-2 border-on-surface p-space-md flex flex-col gap-space-md">
+<!-- Month Header Row -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<button aria-label="Previous" class="w-6 h-6 bg-surface border-2 border-on-surface flex items-center justify-center hover:bg-surface-container-high active:translate-y-[1px]" type="button">
+<span class="material-symbols-outlined text-on-surface text-[16px]">chevron_left</span>
+</button>
+<span class="font-card-title text-card-title text-on-tertiary-fixed whitespace-nowrap">DEC 2026</span>
+<button aria-label="Next" class="w-6 h-6 bg-surface border-2 border-on-surface flex items-center justify-center hover:bg-surface-container-high active:translate-y-[1px]" type="button">
+<span class="material-symbols-outlined text-on-surface text-[16px]">chevron_right</span>
+</button>
+</div>
+<!-- View Toggle Pill -->
+<div class="flex border-2 border-on-surface bg-surface">
+<button class="px-space-sm py-0.5 bg-primary-container text-on-primary-container font-micro-badge text-micro-badge whitespace-nowrap border-r-2 border-on-surface" id="btn-week" type="button">WEEK</button>
+<button class="px-space-sm py-0.5 bg-surface text-on-surface-variant font-micro-badge text-micro-badge whitespace-nowrap hover:bg-surface-container-high" id="btn-month" type="button">MONTH</button>
+</div>
+</div>
+<!-- 7-Day Horizontal Week Strip -->
+<div class="grid grid-cols-7 gap-space-xs" id="week-strip">
+<!-- Day 7 (Selected) -->
+<button class="day-tile bg-surface border-2 border-primary-container p-space-xs flex flex-col items-center gap-1 active:translate-y-[1px]" data-day="7" type="button">
+<span class="font-micro-badge text-micro-badge text-primary-container">M</span>
+<span class="font-card-title text-card-title text-on-surface leading-none">7</span>
+<div class="flex gap-0.5 mt-0.5">
+<span class="w-1.5 h-1.5 bg-secondary border border-on-surface"></span>
+<span class="w-1.5 h-1.5 bg-primary-container border border-on-surface"></span>
+</div>
+</button>
+<!-- Day 8 -->
+<button class="day-tile bg-surface border-2 border-on-surface p-space-xs flex flex-col items-center gap-1 hover:bg-surface-container-high active:translate-y-[1px]" data-day="8" type="button">
+<span class="font-micro-badge text-micro-badge text-on-surface-variant">T</span>
+<span class="font-card-title text-card-title text-on-surface leading-none">8</span>
+<div class="flex gap-0.5 mt-0.5">
+<span class="w-1.5 h-1.5 bg-tertiary-fixed-dim border border-on-surface"></span>
+</div>
+</button>
+<!-- Day 9 (Birthday Cake Dot) -->
+<button class="day-tile bg-surface border-2 border-on-surface p-space-xs flex flex-col items-center gap-1 hover:bg-surface-container-high active:translate-y-[1px]" data-day="9" type="button">
+<span class="font-micro-badge text-micro-badge text-on-surface-variant">W</span>
+<span class="font-card-title text-card-title text-on-surface leading-none">9</span>
+<div class="flex items-center gap-0.5 mt-0.5">
+<span class="material-symbols-outlined text-primary-container text-[10px] leading-none" style="font-variation-settings: 'FILL' 1;">cake</span>
+</div>
+</button>
+<!-- Day 10 -->
+<button class="day-tile bg-surface border-2 border-on-surface p-space-xs flex flex-col items-center gap-1 hover:bg-surface-container-high active:translate-y-[1px]" data-day="10" type="button">
+<span class="font-micro-badge text-micro-badge text-on-surface-variant">T</span>
+<span class="font-card-title text-card-title text-on-surface leading-none">10</span>
+<div class="flex gap-0.5 mt-0.5 h-1.5"></div>
+</button>
+<!-- Day 11 -->
+<button class="day-tile bg-surface border-2 border-on-surface p-space-xs flex flex-col items-center gap-1 hover:bg-surface-container-high active:translate-y-[1px]" data-day="11" type="button">
+<span class="font-micro-badge text-micro-badge text-on-surface-variant">F</span>
+<span class="font-card-title text-card-title text-on-surface leading-none">11</span>
+<div class="flex gap-0.5 mt-0.5">
+<span class="w-1.5 h-1.5 bg-secondary border border-on-surface"></span>
+</div>
+</button>
+<!-- Day 12 -->
+<button class="day-tile bg-surface border-2 border-on-surface p-space-xs flex flex-col items-center gap-1 hover:bg-surface-container-high active:translate-y-[1px]" data-day="12" type="button">
+<span class="font-micro-badge text-micro-badge text-on-surface-variant">S</span>
+<span class="font-card-title text-card-title text-on-surface leading-none">12</span>
+<div class="flex gap-0.5 mt-0.5 h-1.5"></div>
+</button>
+<!-- Day 13 -->
+<button class="day-tile bg-surface border-2 border-on-surface p-space-xs flex flex-col items-center gap-1 hover:bg-surface-container-high active:translate-y-[1px]" data-day="13" type="button">
+<span class="font-micro-badge text-micro-badge text-on-surface-variant">S</span>
+<span class="font-card-title text-card-title text-on-surface leading-none">13</span>
+<div class="flex gap-0.5 mt-0.5 h-1.5"></div>
+</button>
+</div>
+</section>
+<!-- 3. Upcoming Reminders Section -->
+<section aria-label="Upcoming Reminders" class="flex flex-col gap-space-sm">
+<!-- Section Header Pill & Rule -->
+<div class="flex items-center gap-space-sm">
+<span class="px-space-sm py-0.5 bg-surface border-2 border-on-surface font-section-pill text-section-pill text-on-surface whitespace-nowrap">UPCOMING</span>
+<div class="flex-1 h-[2px] bg-on-surface"></div>
+<span class="material-symbols-outlined text-on-surface-variant text-[16px]">chevron_right</span>
+</div>
+<!-- Reminder Row 1 -->
+<div class="bg-surface-container border-2 border-on-surface flex items-stretch">
+<!-- Left Emblem Tab -->
+<div class="w-9 bg-tertiary-fixed border-r-2 border-on-surface flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary-container text-[18px]" style="font-variation-settings: 'FILL' 1;">cake</span>
+</div>
+<!-- Content -->
+<div class="flex-1 p-space-sm flex flex-col justify-center min-w-0">
+<p class="font-card-title text-card-title text-on-surface leading-tight truncate">Maya's Birthday â€” Wed, Dec 9</p>
+<div class="mt-1 flex items-center">
+<span class="px-1.5 py-0.5 bg-surface border-2 border-on-surface font-micro-badge text-micro-badge text-on-surface whitespace-nowrap">MATCHA MILLE-CREPE</span>
+</div>
+</div>
+<!-- Right Action Box -->
+<button class="w-12 bg-surface border-l-2 border-on-surface flex items-center justify-center font-micro-badge text-micro-badge text-on-surface hover:bg-surface-container-high active:translate-y-[1px] whitespace-nowrap shrink-0" type="button">
+            +.ICS
+          </button>
+</div>
+<!-- Reminder Row 2 -->
+<div class="bg-surface-container border-2 border-on-surface flex items-stretch">
+<!-- Left Emblem Tab -->
+<div class="w-9 bg-secondary-fixed border-r-2 border-on-surface flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary text-[18px]" style="font-variation-settings: 'FILL' 1;">notifications</span>
+</div>
+<!-- Content -->
+<div class="flex-1 p-space-sm flex flex-col justify-center min-w-0">
+<p class="font-card-title text-card-title text-on-surface leading-tight truncate">Ask Kenji about Tokyo marathon</p>
+<div class="mt-1 flex items-center">
+<span class="px-1.5 py-0.5 bg-surface border-2 border-on-surface font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap">TUE, DEC 8</span>
+</div>
+</div>
+<!-- Right Checkmark Box -->
+<button aria-label="Mark done" class="reminder-check w-12 bg-surface border-l-2 border-on-surface flex items-center justify-center hover:bg-surface-container-high active:translate-y-[1px] shrink-0" type="button">
+<span class="material-symbols-outlined text-on-surface text-[18px]">check</span>
+</button>
+</div>
+</section>
+<!-- 4. Living Memory Spine ("CATCH-UPS") -->
+<section aria-label="Catch-ups Timeline" class="flex flex-col gap-space-md">
+<!-- Section Header Pill & Rule -->
+<div class="flex items-center gap-space-sm">
+<span class="px-space-sm py-0.5 bg-surface border-2 border-on-surface font-section-pill text-section-pill text-on-surface whitespace-nowrap">CATCH-UPS</span>
+<div class="flex-1 h-[2px] bg-on-surface"></div>
+</div>
+<!-- Timeline Spine Container -->
+<div class="relative pl-6 flex flex-col gap-space-lg">
+<!-- Continuous Vertical 2px Spine Line -->
+<div class="absolute left-[7px] top-2 bottom-2 w-[2px] bg-on-surface"></div>
+<!-- Node 1: MON, DEC 7 â€¢ TODAY -->
+<div class="relative flex flex-col gap-space-xs">
+<!-- Circular Day Node -->
+<div class="absolute -left-6 top-1 w-4 h-4 rounded-full bg-primary-container border-2 border-on-surface"></div>
+<span class="font-micro-badge text-micro-badge text-primary-container whitespace-nowrap">MON, DEC 7 â€¢ TODAY</span>
+<article class="bg-surface-container border-2 border-on-surface flex items-stretch">
+<!-- Left Recessed Tab -->
+<div class="w-2 bg-primary-container border-r-2 border-on-surface shrink-0"></div>
+<div class="flex-1 p-space-sm flex flex-col gap-space-sm min-w-0">
+<!-- Badges Row -->
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="px-1.5 py-0.5 bg-surface border-2 border-on-surface font-micro-badge text-micro-badge text-on-surface whitespace-nowrap">Maya</span>
+<span class="px-1.5 py-0.5 bg-surface border-2 border-on-surface font-micro-badge text-micro-badge text-on-surface whitespace-nowrap">Kenji</span>
+<span class="px-1.5 py-0.5 bg-secondary-fixed border-2 border-on-surface font-micro-badge text-micro-badge text-on-secondary-fixed whitespace-nowrap">IN-PERSON</span>
+</div>
+<!-- Time & Location -->
+<p class="font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap">4:15 PM â€¢ Yardstick Coffee</p>
+<!-- Note -->
+<p class="font-body text-body text-on-surface">Caught up over oat cortadosâ€”Maya is excited for her birthday dinner on Wednesday.</p>
+<!-- Two Small Bordered Square Photo Thumbnails -->
+<div class="flex gap-space-sm pt-0.5">
+<div class="w-16 h-16 border-2 border-on-surface bg-surface overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="A cozy 16-bit retro pixel-art illustration of two steaming oat cortado coffee cups on a warm wooden cafe table, framed in a warm cream parchment and espresso brown palette with soft morning sunlight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7TwZBdAWet0qf9UgfKa1xK0KqPfy9XNwrxP05ol9r1f7clgm9NpoLieR3wa9Yny0TV26bSzFcocHusL9qi51WVsg46WV0Nld5yk4aGe6h4p_Wy_98G4f11H_4Ep6PcOTi0QyxzniEyccpXAt_bZHqDUQae6R39WyLp3vaHhrPP5I4zixMDIU5pdnwTB1UDOxzvRykaWGxVMsFDccWXaZFoH_AoG-KbdvpiLIjh48bdyjBj3Dgx0lK7ycH-rzcp70"/>
+</div>
+<div class="w-16 h-16 border-2 border-on-surface bg-surface overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="A warm 16-bit pixel-art scene of a sunlit neighborhood specialty coffee shop interior with potted plants, biscuit-tan wooden counters, and cozy retro RPG handheld charm." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7l3xJQWryy8XMivmOKZ79EXVWKGjUiQKnDoRmtVtR2uYAYSY_gB7Vd_ZM5mrg7UkG6rfmpCF4gd0_iiU_v7jAagEVgqfbKuBAb2otnZewGV6GnOrauAJU37Jth05F9z2G5mLcqlheUobbPxFYALHfYdkFfx-XAeuAzYOW3FIKp87DGM0HdOSzHJy_6nSNK3ST7R5I7x5HYhyyze5-YOWrZfW321koww8-JAoNi2Twhf2ZrQHhHdYsTDue7Jon40Q"/>
+</div>
+</div>
+</div>
+</article>
+</div>
+<!-- Node 2: SUN, DEC 6 -->
+<div class="relative flex flex-col gap-space-xs">
+<!-- Circular Day Node -->
+<div class="absolute -left-6 top-1 w-4 h-4 rounded-full bg-surface border-2 border-on-surface"></div>
+<span class="font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap">SUN, DEC 6</span>
+<article class="bg-surface-container border-2 border-on-surface flex items-stretch">
+<div class="w-2 bg-secondary border-r-2 border-on-surface shrink-0"></div>
+<div class="flex-1 p-space-sm flex flex-col gap-space-sm min-w-0">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="px-1.5 py-0.5 bg-surface border-2 border-on-surface font-micro-badge text-micro-badge text-on-surface whitespace-nowrap">Bea</span>
+<span class="px-1.5 py-0.5 bg-secondary-fixed border-2 border-on-surface font-micro-badge text-micro-badge text-on-secondary-fixed whitespace-nowrap">IN-PERSON</span>
+</div>
+<p class="font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap">6:30 PM â€¢ Ayala Triangle</p>
+<p class="font-body text-body text-on-surface">Evening walk after work, talked about switching to a 4-day gym split.</p>
+<div class="flex gap-space-sm pt-0.5">
+<div class="w-16 h-16 border-2 border-on-surface bg-surface overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="A serene 16-bit retro pixel-art illustration of a tree-lined urban park walkway at golden hour sunset, rendered in warm cream parchment, biscuit tan, and soft terracotta tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzAYVEQ0whF1N158jHlqhU3KZKu6fhI-TEpBtj6FpV-ldtBiplwvWTJhTctTZzEtZPQbvoeUPAT4SZfHuIOjk4mObj4RN9pwdeANVJzn1SRN2FmJ6Om9aZMHtNi4THK6ColpUYjqhrkz3L1WTLdYQ_bWSX0GuWIJS0R5y9D--tgsdNFuVf_2qlxZKtKTSpNm2c_6kQFkHdTiEGrsVCrWdsdK95K6Yr6SYrGPs683_1u6bcRRYLykgwSO-OLlj7Wzk"/>
+</div>
+</div>
+</div>
+</article>
+</div>
+<!-- Node 3: FRI, DEC 4 -->
+<div class="relative flex flex-col gap-space-xs">
+<!-- Circular Day Node -->
+<div class="absolute -left-6 top-1 w-4 h-4 rounded-full bg-surface border-2 border-on-surface"></div>
+<span class="font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap">FRI, DEC 4</span>
+<article class="bg-surface-container border-2 border-on-surface flex items-stretch">
+<div class="w-2 bg-tertiary-fixed-dim border-r-2 border-on-surface shrink-0"></div>
+<div class="flex-1 p-space-sm flex flex-col gap-space-sm min-w-0">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="px-1.5 py-0.5 bg-surface border-2 border-on-surface font-micro-badge text-micro-badge text-on-surface whitespace-nowrap">Marco</span>
+<span class="px-1.5 py-0.5 bg-surface border-2 border-on-surface font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap">NOTE ONLY</span>
+</div>
+<p class="font-micro-badge text-micro-badge text-on-surface-variant whitespace-nowrap">9:10 PM</p>
+<p class="font-body text-body text-on-surface">Recommended that cozy ramen spot in Makati for Maya's birthday week.</p>
+</div>
+</article>
+</div>
+</div>
+</section>
+</main>
+<!-- 5. Floating Flat Quick-Capture Button -->
+<button aria-label="Add Memory" class="fixed bottom-20 right-4 md:right-[calc(50%-195px+16px)] z-40 w-12 h-12 bg-primary-container border-2 border-on-surface flex items-center justify-center hover:bg-primary active:translate-y-[1px] transition-transform duration-100" type="button">
+<span class="material-symbols-outlined text-on-primary-container text-[24px]">add</span>
+</button>
+<!-- 6. Bottom Pixel-Icon Navigation Bar -->
+<nav aria-label="Primary Navigation" class="fixed bottom-0 w-full max-w-[390px] z-50 bg-surface-container-low border-t-2 border-on-surface flex justify-around items-center px-space-md py-space-sm">
+<a class="flex flex-col items-center justify-center text-on-surface-variant pb-space-xs hover:bg-surface-container-high hover:text-on-surface px-space-md py-1 active:translate-y-[1px] transition-transform duration-100" href="#home">
+<span class="material-symbols-outlined text-[20px]">cottage</span>
+<span class="font-micro-badge text-micro-badge whitespace-nowrap">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant pb-space-xs hover:bg-surface-container-high hover:text-on-surface px-space-md py-1 active:translate-y-[1px] transition-transform duration-100" href="#people">
+<span class="material-symbols-outlined text-[20px]">group</span>
+<span class="font-micro-badge text-micro-badge whitespace-nowrap">People</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center text-on-surface border-b-2 border-primary-container pb-space-xs px-space-md py-1 active:translate-y-[1px] transition-transform duration-100" href="#timeline">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">history_edu</span>
+<span class="font-micro-badge text-micro-badge whitespace-nowrap">Timeline</span>
+</a>
+</nav>
+</div>
+<script>
+    // Week/Month toggle interaction
+    const btnWeek = document.getElementById('btn-week');
+    const btnMonth = document.getElementById('btn-month');
+
+    btnWeek.addEventListener('click', () => {
+      btnWeek.classList.add('bg-primary-container', 'text-on-primary-container');
+      btnWeek.classList.remove('bg-surface', 'text-on-surface-variant');
+      btnMonth.classList.remove('bg-primary-container', 'text-on-primary-container');
+      btnMonth.classList.add('bg-surface', 'text-on-surface-variant');
+    });
+
+    btnMonth.addEventListener('click', () => {
+      btnMonth.classList.add('bg-primary-container', 'text-on-primary-container');
+      btnMonth.classList.remove('bg-surface', 'text-on-surface-variant');
+      btnWeek.classList.remove('bg-primary-container', 'text-on-primary-container');
+      btnWeek.classList.add('bg-surface', 'text-on-surface-variant');
+    });
+
+    // Day tile selection
+    const dayTiles = document.querySelectorAll('.day-tile');
+    dayTiles.forEach(tile => {
+      tile.addEventListener('click', () => {
+        dayTiles.forEach(t => {
+          t.classList.remove('border-primary-container');
+          t.classList.add('border-on-surface');
+        });
+        tile.classList.remove('border-on-surface');
+        tile.classList.add('border-primary-container');
+      });
+    });
+
+    // Reminder checkmark toggle
+    document.querySelectorAll('.reminder-check').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('bg-secondary-fixed');
+        btn.classList.toggle('bg-surface');
+      });
+    });
+  </script>
+</body></html>
