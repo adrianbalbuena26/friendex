@@ -163,6 +163,17 @@ class _TimelineScreenState extends State<TimelineScreen> {
           ],
         ),
         const SizedBox(height: 10),
+        if (followUps.isEmpty && birthdays.isEmpty) ...[
+          PixelWoodFrame(
+            child: Text(
+              'No birthdays or follow-ups in the next 14 days. Add a birthday on a person or set a reminder when saving a moment.',
+              style: FriendexText.bodySecondary(
+                color: FriendexColors.textSecondary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
         for (final fu in followUps.take(2)) ...[
           PixelWoodFrame(
             padding: const EdgeInsets.all(10),
@@ -279,7 +290,52 @@ class _TimelineScreenState extends State<TimelineScreen> {
         ),
         const SizedBox(height: 12),
 
-        if (visibleMoments.isEmpty)
+        if (store.moments.isEmpty)
+          PixelWoodFrame(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const InlineIconTile(
+                      spec: PixelSprites.scroll,
+                      tileSize: 38,
+                      iconSize: 18,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'YOUR TIMELINE IS READY',
+                            style: FriendexText.sectionTag(),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Every catch-up, photo, and note you log will build your living spine right here.',
+                            style: FriendexText.bodySecondary(
+                              color: FriendexColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                WoodPlankButton(
+                  label: '+ SAVE YOUR FIRST MOMENT',
+                  tone: WoodTone.crimson,
+                  expand: true,
+                  height: 44,
+                  onPressed: widget.onOpenQuickCapture,
+                ),
+              ],
+            ),
+          )
+        else if (visibleMoments.isEmpty)
           PixelWoodFrame(
             child: Text(
               'No catch-ups logged on this day. Tap + to save a moment.',

@@ -61,7 +61,9 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${store.friendsSeenThisWeek} friends seen this week  •  ${store.people.length} in your Dex',
+                      store.people.isEmpty
+                          ? '0 people in your Dex  •  100% private on this device'
+                          : '${store.friendsSeenThisWeek} friends seen this week  •  ${store.people.length} in your Dex',
                       style: FriendexText.bodySecondary(
                         color: FriendexColors.textSecondary,
                       ),
@@ -154,22 +156,74 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (int i = 0; i < favorites.length; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
-              Expanded(
-                child: _FavoriteTile(
-                  person: favorites[i],
-                  meetups: store.meetupCount(favorites[i].id),
-                  streak: store.currentStreak(favorites[i].id),
-                  onTap: () => onOpenPerson(favorites[i].id),
+        if (favorites.isEmpty)
+          PixelWoodFrame(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const InlineIconTile(
+                      spec: PixelSprites.navPeople,
+                      tileSize: 38,
+                      iconSize: 18,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            store.people.isEmpty
+                                ? 'YOUR DEX IS EMPTY'
+                                : 'NO FAVORITES PINNED YET',
+                            style: FriendexText.sectionTag(),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            store.people.isEmpty
+                                ? 'Add your first friend or family member to start their RPG card.'
+                                : 'Star anyone in People to pin your top 3 favorites here.',
+                            style: FriendexText.bodySecondary(
+                              color: FriendexColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ),
+                if (store.people.isEmpty) ...[
+                  const SizedBox(height: 12),
+                  WoodPlankButton(
+                    label: '+ ADD YOUR FIRST PERSON',
+                    tone: WoodTone.emerald,
+                    expand: true,
+                    height: 44,
+                    onPressed: onOpenPeopleTab,
+                  ),
+                ],
+              ],
+            ),
+          )
+        else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (int i = 0; i < favorites.length; i++) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(
+                  child: _FavoriteTile(
+                    person: favorites[i],
+                    meetups: store.meetupCount(favorites[i].id),
+                    streak: store.currentStreak(favorites[i].id),
+                    onTap: () => onOpenPerson(favorites[i].id),
+                  ),
+                ),
+              ],
             ],
-          ],
-        ),
+          ),
         const SizedBox(height: 20),
 
         // 4. Recent Memories
@@ -181,14 +235,61 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        for (int i = 0; i < recentMoments.length; i++) ...[
-          _HomeMemoryCard(
-            moment: recentMoments[i],
-            warmTone: i.isOdd,
-            onOpenPerson: onOpenPerson,
+        if (recentMoments.isEmpty) ...[
+          PixelWoodFrame(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const InlineIconTile(
+                      spec: PixelSprites.camera,
+                      tileSize: 38,
+                      iconSize: 18,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'NO MEMORIES SAVED YET',
+                            style: FriendexText.sectionTag(),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Jot down who you saw and what mattered in seconds — saved privately on your phone.',
+                            style: FriendexText.bodySecondary(
+                              color: FriendexColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                WoodPlankButton(
+                  label: '+ SAVE YOUR FIRST MOMENT',
+                  tone: WoodTone.crimson,
+                  expand: true,
+                  height: 44,
+                  onPressed: onOpenQuickCapture,
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 10),
-        ],
+        ] else
+          for (int i = 0; i < recentMoments.length; i++) ...[
+            _HomeMemoryCard(
+              moment: recentMoments[i],
+              warmTone: i.isOdd,
+              onOpenPerson: onOpenPerson,
+            ),
+            const SizedBox(height: 10),
+          ],
         const SizedBox(height: 6),
 
         // 5. Quiet Privacy Status Pill + Floating + Save Moment Button

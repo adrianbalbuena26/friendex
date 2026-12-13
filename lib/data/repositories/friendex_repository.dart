@@ -50,13 +50,18 @@ class FriendexRepository {
   Future<FriendexSnapshot> loadOrSeed() async {
     final rawPeople = await db.readStateJson(_peopleKey);
     if (rawPeople == null) {
-      final seeded = _buildInitialSeed();
-      await persistAll(
-        people: seeded.people,
-        moments: seeded.moments,
-        followUps: seeded.followUps,
+      const empty = FriendexSnapshot(
+        people: [],
+        moments: [],
+        followUps: [],
+        mediaCache: {},
       );
-      return seeded;
+      await persistAll(
+        people: empty.people,
+        moments: empty.moments,
+        followUps: empty.followUps,
+      );
+      return empty;
     }
 
     final rawMoments = await db.readStateJson(_momentsKey);
@@ -355,213 +360,6 @@ class FriendexRepository {
       content: content,
       fileName: 'friendex-followup-${reminder.id}.ics',
       mimeType: 'text/calendar;charset=utf-8',
-    );
-  }
-
-  FriendexSnapshot _buildInitialSeed() {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day, 16, 20);
-    final mayaBday = DateTime(now.year - 26, now.month, now.day)
-        .add(const Duration(days: 2));
-
-    final maya = Person(
-      id: 'p_maya',
-      dexNumber: 1,
-      name: 'Maya Lin',
-      isFavorite: true,
-      types: const ['Close Friend', 'Coffee'],
-      birthday: mayaBday,
-      favoriteCake: 'Matcha Mille Crepe',
-      strength: 'Always remembers tiny details and calms any tense room.',
-      weakness: 'Chronically 10 mins late whenever iced matcha is involved.',
-      signatureMove:
-          'Surprise Polaroid Snapshot — captures the best candid moment.',
-      likes: const ['Iced Matcha', 'Pottery', 'Ghibli Films', 'Rainy Walks'],
-      dislikes: const ['Crowded Malls', 'Cilantro', 'Loud Alarms'],
-      bio:
-          'Met at the indie design meetup in 2023—bonded over iced matcha and late-night pixel art sketches.',
-      rpgStats: const [
-        RpgStat(name: 'HUMOR', value: 92, toneKey: 'cobalt'),
-        RpgStat(name: 'RELIABILITY', value: 88, toneKey: 'emerald'),
-        RpgStat(name: 'ENERGY', value: 76, toneKey: 'amber'),
-        RpgStat(name: 'WARMTH', value: 95, toneKey: 'crimson'),
-        RpgStat(name: 'CRAFT', value: 84, toneKey: 'plum'),
-      ],
-      presetSpriteKey: 'maya',
-      avatarFrameTone: 'emerald',
-      createdAt: today.subtract(const Duration(days: 40)),
-    );
-
-    final kenji = Person(
-      id: 'p_kenji',
-      dexNumber: 2,
-      name: 'Kenji Sato',
-      isFavorite: true,
-      types: const ['Work', 'College'],
-      birthday: DateTime(now.year - 27, 4, 19),
-      favoriteCake: 'Basque Burnt Cheesecake',
-      strength: 'Debugs life and code with total calm at 2 AM.',
-      weakness: 'Cannot say no to a new mechanical keyboard group buy.',
-      signatureMove: 'Late-Night Ramen Rescue — always knows an open counter.',
-      likes: const ['Spicy Miso Ramen', 'Synthwave', 'Keyboards', 'Cycling'],
-      dislikes: const ['Early 7AM Calls', 'Soggy Fries'],
-      bio:
-          'College lab partner turned weekend ramen buddy—always down for a spontaneous build sprint.',
-      rpgStats: const [
-        RpgStat(name: 'HUMOR', value: 84, toneKey: 'cobalt'),
-        RpgStat(name: 'RELIABILITY', value: 94, toneKey: 'emerald'),
-        RpgStat(name: 'ENERGY', value: 72, toneKey: 'amber'),
-        RpgStat(name: 'WARMTH', value: 82, toneKey: 'crimson'),
-        RpgStat(name: 'CRAFT', value: 96, toneKey: 'plum'),
-      ],
-      presetSpriteKey: 'kenji',
-      avatarFrameTone: 'cobalt',
-      createdAt: today.subtract(const Duration(days: 12)),
-    );
-
-    final sora = Person(
-      id: 'p_sora',
-      dexNumber: 3,
-      name: 'Sora Tanaka',
-      isFavorite: true,
-      types: const ['Family'],
-      birthday: DateTime(now.year - 24, 8, 7),
-      favoriteCake: 'Strawberry Shortcake',
-      strength: 'Turns ordinary Sundays into warm family rituals.',
-      weakness: 'Buys three mystery novels before finishing the first.',
-      signatureMove: 'Care Package Drop — shows up with baked goods unannounced.',
-      likes: const ['Oat Milk Lattes', 'Cozy Mysteries', 'Sunset Parks'],
-      dislikes: const ['Cold Coffee', 'Horror Movies'],
-      bio:
-          'Cousin and co-conspirator at every family dinner; best book recommendations in the city.',
-      rpgStats: const [
-        RpgStat(name: 'HUMOR', value: 88, toneKey: 'cobalt'),
-        RpgStat(name: 'RELIABILITY', value: 90, toneKey: 'emerald'),
-        RpgStat(name: 'ENERGY', value: 82, toneKey: 'amber'),
-        RpgStat(name: 'WARMTH', value: 96, toneKey: 'crimson'),
-        RpgStat(name: 'CRAFT', value: 79, toneKey: 'plum'),
-      ],
-      presetSpriteKey: 'sora',
-      avatarFrameTone: 'amber',
-      createdAt: today.subtract(const Duration(days: 6)),
-    );
-
-    final leo = Person(
-      id: 'p_leo',
-      dexNumber: 4,
-      name: 'Leo Cruz',
-      isFavorite: false,
-      types: const ['College'],
-      birthday: DateTime(now.year - 26, 11, 28),
-      favoriteCake: 'Mango Bravo',
-      strength: 'Instant icebreaker—makes strangers feel like old friends.',
-      weakness: 'Always forgets his umbrella during typhoon season.',
-      signatureMove: 'Acoustic Jam Encore — pulls out a guitar anywhere.',
-      likes: const ['Indie Rock', 'Street Tacos', 'Basketball'],
-      dislikes: const ['Traffic Jams', 'Bitter Melon'],
-      bio:
-          'Bandmate from freshman year—still grabs late-night noodles after every rehearsal.',
-      rpgStats: const [
-        RpgStat(name: 'HUMOR', value: 95, toneKey: 'cobalt'),
-        RpgStat(name: 'RELIABILITY', value: 78, toneKey: 'emerald'),
-        RpgStat(name: 'ENERGY', value: 93, toneKey: 'amber'),
-        RpgStat(name: 'WARMTH', value: 89, toneKey: 'crimson'),
-        RpgStat(name: 'CRAFT', value: 81, toneKey: 'plum'),
-      ],
-      presetSpriteKey: 'leo',
-      avatarFrameTone: 'plum',
-      createdAt: today.subtract(const Duration(days: 3)),
-    );
-
-    // Seed moments giving Maya a real 5-day active streak, Kenji 3-day, Sora 2-day,
-    // and 4 distinct sample pixel photo scenes for Month Recap!
-    final moments = <Moment>[
-      Moment(
-        id: 'm_1',
-        personIds: const ['p_maya'],
-        timestamp: today,
-        isInPerson: true,
-        location: 'Kissa Coffee',
-        note:
-            'Celebrated her studio keys over iced matcha. Wants to try pottery next month.',
-        samplePhotoKey: 'matcha',
-      ),
-      Moment(
-        id: 'm_2',
-        personIds: const ['p_kenji', 'p_leo'],
-        timestamp: today.subtract(const Duration(days: 1, hours: -5)),
-        isInPerson: true,
-        location: 'Ichiran Alley',
-        note:
-            'Late-night ramen after rehearsal. Kenji prefers extra spicy miso broth.',
-        samplePhotoKey: 'ramen',
-      ),
-      Moment(
-        id: 'm_3',
-        personIds: const ['p_maya'],
-        timestamp: today.subtract(const Duration(days: 1, hours: 2)),
-        isInPerson: true,
-        location: 'Bookshop Corner',
-        note: 'Quick zine browse and picked up pixel art reference books.',
-      ),
-      Moment(
-        id: 'm_4',
-        personIds: const ['p_maya', 'p_kenji'],
-        timestamp: today.subtract(const Duration(days: 2, hours: 1)),
-        isInPerson: true,
-        location: 'Co-work Loft',
-        note: 'Reviewed Kenji’s prototype demo slides and grabbed pour-over.',
-      ),
-      Moment(
-        id: 'm_5',
-        personIds: const ['p_sora'],
-        timestamp: today.subtract(const Duration(days: 2, hours: 4)),
-        isInPerson: false,
-        note:
-            'Mentioned she switched to oat milk lattes and loves cozy mystery novels.',
-      ),
-      Moment(
-        id: 'm_6',
-        personIds: const ['p_maya', 'p_sora'],
-        timestamp: today.subtract(const Duration(days: 3)),
-        isInPerson: true,
-        location: 'Sunset Park',
-        note: 'Golden hour walk around the park pond with iced oat lattes.',
-        samplePhotoKey: 'park',
-      ),
-      Moment(
-        id: 'm_7',
-        personIds: const ['p_kenji', 'p_sora'],
-        timestamp: today.subtract(const Duration(days: 3, hours: 3)),
-        isInPerson: true,
-        location: 'Corner Bakery',
-        note: 'Picked up pastries for the weekend family dinner.',
-      ),
-      Moment(
-        id: 'm_8',
-        personIds: const ['p_maya', 'p_sora', 'p_leo'],
-        timestamp: today.subtract(const Duration(days: 4)),
-        isInPerson: true,
-        location: 'Cake Night',
-        note: 'Tested homemade matcha crepe slices before Maya’s birthday week.',
-        samplePhotoKey: 'cake',
-      ),
-    ];
-
-    final followUps = <FollowUpReminder>[
-      FollowUpReminder(
-        id: 'f_1',
-        personId: 'p_kenji',
-        title: 'Ask Kenji about demo day',
-        dueDate: DateTime(now.year, now.month, now.day).add(const Duration(days: 1)),
-      ),
-    ];
-
-    return FriendexSnapshot(
-      people: [maya, kenji, sora, leo],
-      moments: moments,
-      followUps: followUps,
-      mediaCache: const {},
     );
   }
 }

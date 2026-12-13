@@ -235,7 +235,52 @@ class _PeopleListScreenState extends State<PeopleListScreen> {
         ),
         const SizedBox(height: 10),
 
-        if (filtered.isEmpty)
+        if (store.people.isEmpty)
+          PixelWoodFrame(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const InlineIconTile(
+                      spec: PixelSprites.navPeople,
+                      tileSize: 40,
+                      iconSize: 18,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'START YOUR FRIENDEX',
+                            style: FriendexText.headingCard(),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'No people saved yet. Add someone to build their custom pixel RPG stats card, birthday, and favorite cake.',
+                            style: FriendexText.bodySecondary(
+                              color: FriendexColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                WoodPlankButton(
+                  label: '+ ADD YOUR FIRST PERSON',
+                  tone: WoodTone.crimson,
+                  expand: true,
+                  height: 44,
+                  onPressed: () => _showCreatePersonModal(context),
+                ),
+              ],
+            ),
+          )
+        else if (filtered.isEmpty)
           PixelWoodFrame(
             child: Text(
               'No matching entries in your Pokédex. Try clearing filters or tap + NEW ENTRY.',

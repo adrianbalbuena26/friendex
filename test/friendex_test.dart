@@ -116,12 +116,14 @@ void main() {
       expect(decoded.media['photo_1.jpg'], equals(mediaBytes));
     });
 
-    test('auto-creates stub Pokédex entry when saving a moment with a new name', () async {
+    test('starts 100% empty and auto-creates stub Pokédex entry when saving a moment', () async {
       final store = FriendexStore(
         repository: FriendexRepository(db: LocalDbService()),
       );
       await store.initialize();
-      final beforeCount = store.people.length;
+      expect(store.people, isEmpty);
+      expect(store.moments, isEmpty);
+      expect(store.followUps, isEmpty);
 
       await store.saveMoment(
         existingPersonIds: const [],
@@ -132,8 +134,9 @@ void main() {
         attachedPhotoBytes: const [],
       );
 
-      expect(store.people.length, beforeCount + 1);
+      expect(store.people.length, 1);
       final tara = store.people.firstWhere((p) => p.name == 'Tara Reyes');
+      expect(tara.dexNumber, 1);
       expect(tara.isStub, isTrue);
       expect(store.meetupCount(tara.id), 1);
       expect(store.currentStreak(tara.id), 1);
