@@ -7,22 +7,26 @@ import '../../core/theme/friendex_theme.dart';
 import '../../core/widgets/pixel_art.dart';
 import '../../core/widgets/pixel_avatar.dart';
 import '../../core/widgets/pixel_wood_frame.dart';
+import '../../core/widgets/plan_dialogs.dart';
 import '../../core/widgets/pokedex_header.dart';
 import '../../core/widgets/sky_scaffold.dart';
 import '../../core/widgets/type_pill.dart';
 import '../../core/widgets/wood_plank_button.dart';
 
 /// 05 / Save a Moment — Quick Capture
-/// Choose who you saw (instant ghost completion + floating participant pills),
-/// tap Location / Photos / Follow-up right inside the floating card without
-/// leaving the keyboard, and save immediately to People & Timeline.
+/// Choose who you saw (people or a friend circle, instant ghost completion +
+/// floating participant pills), tap Location / Photos / Plan right inside the
+/// floating card without leaving the keyboard, and save immediately to Friendex
+/// & Timeline.
 class SaveMomentScreen extends StatefulWidget {
   const SaveMomentScreen({
     super.key,
     this.initialPersonId,
+    this.initialGroupId,
   });
 
   final String? initialPersonId;
+  final String? initialGroupId;
 
   @override
   State<SaveMomentScreen> createState() => _SaveMomentScreenState();
@@ -32,17 +36,19 @@ class _SaveMomentScreenState extends State<SaveMomentScreen> {
   final TextEditingController _nameCtrl = TextEditingController();
   final TextEditingController _locationCtrl = TextEditingController();
   final TextEditingController _noteCtrl = TextEditingController();
-  final TextEditingController _followUpCtrl = TextEditingController();
+  final TextEditingController _planCtrl = TextEditingController();
   final FocusNode _nameFocus = FocusNode();
 
   final List<String> _selectedPersonIds = [];
   final List<String> _newStubNames = [];
   final List<Uint8List> _attachedPhotos = [];
+  String? _selectedGroupId;
+  bool _initializedGroup = false;
 
   bool _isInPerson = true; // ON by default per Friendex spec
   bool _showLocationInput = false;
-  bool _showFollowUpInput = false;
-  DateTime? _followUpDate;
+  bool _showPlanInput = false;
+  DateTime? _planDate;
   bool _saving = false;
   bool _justSaved = false;
 
@@ -52,6 +58,24 @@ class _SaveMomentScreenState extends State<SaveMomentScreen> {
     if (widget.initialPersonId != null) {
       _selectedPersonIds.add(widget.initialPersonId!);
     }
+    _selectedGroupId = widget.initialGroupId;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initializedGroup && _selectedGroupId != null) {
+      _initializedGroup = true;
+      final store = FriendexScope.of(context);
+      final group = store.groupById(_selectedGroupId);
+      if (group != null) {
+        for (final mid in group.memberIds) {
+          if (!_selectedPersonIds.contains(mid)) {
+            _selectedPersonIds.add(mid);
+          }
+        }
+      }
+    }
   }
 
   @override
@@ -59,7 +83,7 @@ class _SaveMomentScreenState extends State<SaveMomentScreen> {
     _nameCtrl.dispose();
     _locationCtrl.dispose();
     _noteCtrl.dispose();
-    _followUpCtrl.dispose();
+    _planCtrl.dispose();
     _nameFocus.dispose();
     super.dispose();
   }
@@ -98,18 +122,23 @@ class _SaveMomentScreenState extends State<SaveMomentScreen> {
     if (_nameCtrl.text.trim().isNotEmpty) {
       _acceptGhostOrCreateStub(store);
     }
-    if (_selectedPersonIds.isEmpty && _newStubNames.isEmpty) return;
+    if (_selectedPersonIds.isEmpty &&
+        _newStubNames.isEmpty &&
+        _selectedGroupId == null) {
+      return;
+    }
 
     setState(() => _saving = true);
     await store.saveMoment(
       existingPersonIds: _selectedPersonIds,
       newStubNames: _newStubNames,
+      groupId: _selectedGroupId,
       isInPerson: _isInPerson,
       note: _noteCtrl.text,
       location: _locationCtrl.text,
       attachedPhotoBytes: _attachedPhotos,
-      followUpDate: _followUpDate,
-      followUpTitle: _followUpCtrl.text,
+      planDate: _planDate,
+      planTitle: _planCtrl.text,
     );
     if (!mounted) return;
     setState(() {
@@ -133,15 +162,19 @@ class _SaveMomentScreenState extends State<SaveMomentScreen> {
 
     final canSave = _selectedPersonIds.isNotEmpty ||
         _newStubNames.isNotEmpty ||
+        _selectedGroupId != null ||
         _nameCtrl.text.trim().isNotEmpty;
 
+    final selectedGroup = store.groupById(_selectedGroupId);
     final firstPerson = _selectedPersonIds.isNotEmpty
         ? store.personById(_selectedPersonIds.first)
         : null;
     final streakText = _isInPerson
-        ? (firstPerson != null
-            ? "Counts meetup & updates ${firstPerson.name.split(' ').first}'s streak"
-            : 'Counts in-person meetup & consecutive-day streak')
+        ? (selectedGroup != null
+            ? 'Counts in-person meetup for ${selectedGroup.name} & updates streaks'
+            : (firstPerson != null
+                ? "Counts meetup & updates ${firstPerson.name.split(' ').first}'s streak"
+                : 'Counts in-person meetup & consecutive-day streak'))
         : 'Saves memory note without changing meetup count or streak';
 
     return SkyScaffold(
@@ -157,7 +190,7 @@ class _SaveMomentScreenState extends State<SaveMomentScreen> {
             Align(
               alignment: Alignment.centerLeft,
               child: SkyPill(
-                label: 'SAVED TO PEOPLE & TIMELINE',
+                label: 'SAVED TO FRIENDEX & TIMELINE',
                 backgroundColor: FriendexColors.mintTint,
                 textColor: FriendexColors.textEmerald,
                 leading: PixelArtWidget(
@@ -182,6 +215,67 @@ class _SaveMomentScreenState extends State<SaveMomentScreen> {
                   style: FriendexText.badge(color: FriendexColors.textSecondary),
                 ),
                 const SizedBox(height: 8),
+
+                // Optional Friend Circle Quick Picker
+                if (store.groups.isNotEmpty) ...[
+                  Text(
+                    'OR PICK A FRIEND CIRCLE',
+                    style: FriendexText.badge(
+                      color: FriendexColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final g in store.groups)
+                        GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              if (_selectedGroupId == g.id) {
+                                _selectedGroupId = null;
+                              } else {
+                                _selectedGroupId = g.id;
+                                for (final mid in g.memberIds) {
+                                  if (!_selectedPersonIds.contains(mid)) {
+                                    _selectedPersonIds.add(mid);
+                                  }
+                                }
+                              }
+                            });
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _selectedGroupId == g.id
+                                  ? groupToneColor(g.toneKey)
+                                  : FriendexColors.cardWarm,
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(
+                                color: FriendexColors.pixelInk,
+                                width: _selectedGroupId == g.id ? 2 : 1.5,
+                              ),
+                            ),
+                            child: Text(
+                              _selectedGroupId == g.id
+                                  ? 'CIRCLE: ${g.name.toUpperCase()}  ×'
+                                  : '+ ${g.name.toUpperCase()}',
+                              style: FriendexText.badge(
+                                color: _selectedGroupId == g.id
+                                    ? FriendexColors.textInverse
+                                    : FriendexColors.pixelInk,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                ],
 
                 // Floating Participant Pills
                 if (_selectedPersonIds.isNotEmpty || _newStubNames.isNotEmpty) ...[
@@ -254,7 +348,8 @@ class _SaveMomentScreenState extends State<SaveMomentScreen> {
                             TextField(
                               controller: _nameCtrl,
                               focusNode: _nameFocus,
-                              autofocus: widget.initialPersonId == null,
+                              autofocus: widget.initialPersonId == null &&
+                                  widget.initialGroupId == null,
                               style: FriendexText.bodyPrimary(),
                               cursorColor: FriendexColors.accentCrimson,
                               textInputAction: TextInputAction.done,
@@ -372,7 +467,7 @@ class _SaveMomentScreenState extends State<SaveMomentScreen> {
                 ),
                 const SizedBox(height: 12),
 
-                // Inline Detail Chips (Location, Photos 0/4, Follow-up)
+                // Inline Detail Chips (Location, Photos 0/4, Plan)
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
@@ -395,14 +490,14 @@ class _SaveMomentScreenState extends State<SaveMomentScreen> {
                     ),
                     _InlineChipButton(
                       icon: PixelSprites.bell,
-                      label: _followUpDate != null
-                          ? '${_followUpDate!.month}/${_followUpDate!.day}'
-                          : 'FOLLOW-UP',
-                      active: _showFollowUpInput || _followUpDate != null,
+                      label: _planDate != null
+                          ? 'PLAN ${_planDate!.month}/${_planDate!.day}'
+                          : 'PLAN',
+                      active: _showPlanInput || _planDate != null,
                       onTap: () async {
                         final picked = await showDatePicker(
                           context: context,
-                          initialDate: _followUpDate ??
+                          initialDate: _planDate ??
                               DateTime.now().add(const Duration(days: 3)),
                           firstDate: DateTime.now(),
                           lastDate:
@@ -410,8 +505,8 @@ class _SaveMomentScreenState extends State<SaveMomentScreen> {
                         );
                         if (picked != null) {
                           setState(() {
-                            _followUpDate = picked;
-                            _showFollowUpInput = true;
+                            _planDate = picked;
+                            _showPlanInput = true;
                           });
                         }
                       },
@@ -449,7 +544,7 @@ class _SaveMomentScreenState extends State<SaveMomentScreen> {
                   ),
                 ],
 
-                if (_showFollowUpInput && _followUpDate != null) ...[
+                if (_showPlanInput && _planDate != null) ...[
                   const SizedBox(height: 10),
                   Container(
                     padding:
@@ -463,10 +558,10 @@ class _SaveMomentScreenState extends State<SaveMomentScreen> {
                       ),
                     ),
                     child: TextField(
-                      controller: _followUpCtrl,
+                      controller: _planCtrl,
                       style: FriendexText.bodySecondary(),
                       decoration: InputDecoration(
-                        hintText: 'Follow-up note (optional)...',
+                        hintText: 'Plan title / note (optional)...',
                         hintStyle: FriendexText.bodySecondary(
                           color: FriendexColors.textMuted,
                         ),

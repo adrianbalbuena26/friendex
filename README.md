@@ -8,13 +8,13 @@ Built with **Flutter Web (PWA)** in a flat 2D retro RPG / Pokédex aesthetic —
 
 ## Features
 
-- **Home Screen**: Time-of-day pixel sky banner, upcoming birthday & follow-up reminders with one-tap `.ics` calendar export, Favorites carousel, recent photo memories, and Month Recap cartridge launcher.
-- **People Dex & RPG Stats Cards**:
-  - Searchable Pokédex directory (`#001`, `#002`, ...) with custom Type tags and Favorites.
+- **Home Screen**: Time-of-day pixel sky banner, upcoming birthday & plan reminders (with one-tap `.ics` export and plan delete), Favorites carousel, recent photo memories, and Month Recap cartridge launcher.
+- **Friendex & Friend Circles**:
+  - Searchable Friendex directory (`#001`, `#002`, ...) with custom Type tags, Favorites, and **Friend Circles** (group people by circle, set group Plans, and log Moments specifically for that friend group).
   - Full RPG Stats Card per person: auto-calculated Age from Birthday, Favorite Cake, customizable RPG Stat Bars + Pentagon Radar Chart, Strength / Weakness / Signature Move, Likes & Dislikes, Bio, in-person Meetup counter, and consecutive-day Streak tracker.
   - **On-Device Photo Pixelator**: Turn any photo into a crisp pixel-art avatar right on your phone (`12×12`, `16×16`, or `24×24` grid with `Pokédex Warm`, `Retro Handheld`, and `16-Bit Vivid` palettes).
 - **Timeline — Living Spine**: Interactive 7-day week strip, upcoming reminders, and a chronological catch-up spine.
-- **Save a Moment (Quick Capture)**: Instant ghost-text autocomplete, floating participant pills (auto-creates stub Pokédex entries for new names), `In-person` vs `Note only` toggle, inline location, up to 4 compressed photos, and follow-up reminders.
+- **Save a Moment (Quick Capture)**: Instant ghost-text autocomplete, Friend Circle picker, floating participant pills (auto-creates stub Friendex entries for new names), `In-person` vs `Note only` toggle, inline location, up to 4 compressed photos, and inline Plans.
 - **Month Recap — Cartridge Deck**: Interactive 5-slide monthly recap with photo collage, top companions, and streak highlights.
 - **Offline `.zip` Backup & Restore**: Export or restore your entire database (JSON + binary photos & avatars) as a single local `.zip` file anytime.
 

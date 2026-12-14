@@ -2,15 +2,18 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../../data/services/pixelator_service.dart';
+import '../../../domain/models/friend_group.dart';
 import '../../../domain/models/person.dart';
 import '../../core/state/friendex_store.dart';
 import '../../core/theme/friendex_theme.dart';
 import '../../core/widgets/pixel_art.dart';
 import '../../core/widgets/pixel_avatar.dart';
 import '../../core/widgets/pixel_wood_frame.dart';
+import '../../core/widgets/plan_dialogs.dart';
 import '../../core/widgets/type_pill.dart';
 import '../../core/widgets/wood_plank_button.dart';
 import '../../core/widgets/wood_signboard.dart';
+import 'group_detail_screen.dart';
 
 enum _PeopleSort { recent, meetups, streak, dex }
 
@@ -18,10 +21,12 @@ class PeopleListScreen extends StatefulWidget {
   const PeopleListScreen({
     super.key,
     required this.onOpenPerson,
+    required this.onOpenGroup,
     required this.onOpenQuickCapture,
   });
 
   final ValueChanged<String> onOpenPerson;
+  final ValueChanged<String> onOpenGroup;
   final VoidCallback onOpenQuickCapture;
 
   @override
@@ -100,9 +105,9 @@ class _PeopleListScreenState extends State<PeopleListScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('PEOPLE DEX', style: FriendexText.headingScreen()),
+                    Text('FRIENDEX', style: FriendexText.headingScreen()),
                     Text(
-                      '${store.people.length} entries stored locally',
+                      '${store.people.length} entries  •  ${store.groups.length} circles',
                       style: FriendexText.caption(),
                     ),
                   ],
@@ -216,6 +221,58 @@ class _PeopleListScreenState extends State<PeopleListScreen> {
           ],
         ),
         const SizedBox(height: 18),
+
+        // Friend Circles / Groups Section
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const WoodSignboard(title: 'FRIEND CIRCLES'),
+            SkyPill(
+              label: '+ NEW GROUP',
+              onTap: () => showCreateOrEditGroupModal(context),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (store.groups.isEmpty)
+          PixelWoodFrame(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Group people by your circle of friends (e.g. Barkada, Coffee Crew, Family) to set group plans and moments.',
+                  style: FriendexText.bodySecondary(
+                    color: FriendexColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                WoodPlankButton(
+                  label: '+ CREATE FRIEND GROUP',
+                  tone: WoodTone.gold,
+                  expand: true,
+                  height: 42,
+                  onPressed: () => showCreateOrEditGroupModal(context),
+                ),
+              ],
+            ),
+          )
+        else
+          for (final g in store.groups) ...[
+            _FriendGroupRow(
+              group: g,
+              memberNames: g.memberIds
+                  .map((id) => store.personById(id)?.name.split(' ').first)
+                  .whereType<String>()
+                  .toList(),
+              activePlans:
+                  store.plansForGroup(g.id).where((p) => !p.isDone).length,
+              momentCount: store.momentsForGroup(g.id).length,
+              onTap: () => widget.onOpenGroup(g.id),
+            ),
+            const SizedBox(height: 8),
+          ],
+        const SizedBox(height: 16),
 
         // Pokédex Entries Header + Sort Toggle
         Row(
@@ -769,6 +826,105 @@ class _ModalField extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _FriendGroupRow extends StatelessWidget {
+  const _FriendGroupRow({
+    required this.group,
+    required this.memberNames,
+    required this.activePlans,
+    required this.momentCount,
+    required this.onTap,
+  });
+
+  final FriendGroup group;
+  final List<String> memberNames;
+  final int activePlans;
+  final int momentCount;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final badgeColor = groupToneColor(group.toneKey);
+    final preview = memberNames.isEmpty
+        ? 'No members selected yet'
+        : (memberNames.length <= 4
+            ? memberNames.join(', ')
+            : '${memberNames.take(4).join(', ')} +${memberNames.length - 4}');
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: PixelWoodFrame(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: badgeColor,
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(
+                    color: FriendexColors.pixelInk,
+                    width: 2,
+                  ),
+                ),
+                child: Text(
+                  '${group.memberIds.length}',
+                  style: FriendexText.headingCard(
+                    color: FriendexColors.textInverse,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          group.name.toUpperCase(),
+                          style: FriendexText.headingCard(),
+                        ),
+                        TypePill(
+                          label: 'CIRCLE',
+                          backgroundColor: badgeColor,
+                          textColor: FriendexColors.textInverse,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      preview,
+                      style: FriendexText.caption(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '$activePlans plans  •  $momentCount moments',
+                      style: FriendexText.badge(
+                        color: FriendexColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text('>', style: FriendexText.headingCard()),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

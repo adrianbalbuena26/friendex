@@ -6,6 +6,7 @@ import '../../core/theme/friendex_theme.dart';
 import '../../core/widgets/pixel_avatar.dart';
 import '../../core/widgets/pixel_wood_frame.dart';
 import '../../core/widgets/pixel_art.dart';
+import '../../core/widgets/plan_dialogs.dart';
 import '../../core/widgets/type_pill.dart';
 import '../../core/widgets/wood_plank_button.dart';
 import '../../core/widgets/wood_signboard.dart';
@@ -14,11 +15,13 @@ class TimelineScreen extends StatefulWidget {
   const TimelineScreen({
     super.key,
     required this.onOpenPerson,
+    required this.onOpenGroup,
     required this.onOpenMonthRecap,
     required this.onOpenQuickCapture,
   });
 
   final ValueChanged<String> onOpenPerson;
+  final ValueChanged<String> onOpenGroup;
   final VoidCallback onOpenMonthRecap;
   final VoidCallback onOpenQuickCapture;
 
@@ -62,7 +65,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
         : (momentsByDay[_selectedDay!] ?? const <Moment>[]);
 
     final birthdays = store.upcomingBirthdays(withinDays: 14);
-    final followUps = store.pendingFollowUps;
+    final plans = store.pendingPlans;
 
     const months = [
       'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
@@ -154,19 +157,19 @@ class _TimelineScreenState extends State<TimelineScreen> {
         ),
         const SizedBox(height: 20),
 
-        // 2. Upcoming Reminders
+        // 2. Upcoming Plans & Birthdays
         const Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            WoodSignboard(title: 'UPCOMING REMINDERS'),
+            WoodSignboard(title: 'UPCOMING PLANS'),
             SkyPill(label: 'NEXT 14 DAYS'),
           ],
         ),
         const SizedBox(height: 10),
-        if (followUps.isEmpty && birthdays.isEmpty) ...[
+        if (plans.isEmpty && birthdays.isEmpty) ...[
           PixelWoodFrame(
             child: Text(
-              'No birthdays or follow-ups in the next 14 days. Add a birthday on a person or set a reminder when saving a moment.',
+              'No birthdays or plans in the next 14 days. Add a birthday or plan on a person, group, or moment.',
               style: FriendexText.bodySecondary(
                 color: FriendexColors.textSecondary,
               ),
@@ -174,49 +177,98 @@ class _TimelineScreenState extends State<TimelineScreen> {
           ),
           const SizedBox(height: 10),
         ],
-        for (final fu in followUps.take(2)) ...[
-          PixelWoodFrame(
-            padding: const EdgeInsets.all(10),
-            child: Row(
-              children: [
-                const InlineIconTile(
-                  spec: PixelSprites.scroll,
-                  tileSize: 36,
-                  iconSize: 16,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(fu.title, style: FriendexText.bodyPrimary()),
-                      const SizedBox(height: 4),
-                      Wrap(
-                        spacing: 6,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          TypePill(
-                            label: _shortDate(fu.dueDate),
-                            backgroundColor: FriendexColors.accentCobalt,
-                            textColor: FriendexColors.textInverse,
-                          ),
-                          Text('Follow-up', style: FriendexText.caption()),
-                        ],
+        for (final plan in plans.take(4)) ...[
+          Builder(
+            builder: (_) {
+              final planGroup = store.groupById(plan.groupId);
+              final planPerson = store.personById(plan.personId);
+              return PixelWoodFrame(
+                padding: const EdgeInsets.all(10),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => store.togglePlanDone(plan.id),
+                      child: const InlineIconTile(
+                        spec: PixelSprites.scroll,
+                        tileSize: 36,
+                        iconSize: 16,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          if (planGroup != null) {
+                            widget.onOpenGroup(planGroup.id);
+                          } else if (planPerson != null) {
+                            widget.onOpenPerson(planPerson.id);
+                          }
+                        },
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(plan.title, style: FriendexText.bodyPrimary()),
+                            const SizedBox(height: 4),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                TypePill(
+                                  label: _shortDate(plan.dueDate),
+                                  backgroundColor: FriendexColors.accentCobalt,
+                                  textColor: FriendexColors.textInverse,
+                                ),
+                                if (planGroup != null)
+                                  TypePill(
+                                    label: planGroup.name,
+                                    backgroundColor:
+                                        groupToneColor(planGroup.toneKey),
+                                    textColor: FriendexColors.textInverse,
+                                  )
+                                else
+                                  Text(
+                                    planPerson != null
+                                        ? planPerson.name
+                                        : 'Plan',
+                                    style: FriendexText.caption(),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    WoodPlankButton(
+                      label: '.ICS',
+                      width: 42,
+                      height: 42,
+                      padding: EdgeInsets.zero,
+                      textStyle:
+                          FriendexText.badge(color: FriendexColors.pixelInk),
+                      onPressed: () => store.exportPlanIcs(plan),
+                    ),
+                    const SizedBox(width: 6),
+                    WoodPlankButton(
+                      label: 'DEL',
+                      tone: WoodTone.crimson,
+                      width: 42,
+                      height: 42,
+                      padding: EdgeInsets.zero,
+                      textStyle:
+                          FriendexText.badge(color: FriendexColors.textInverse),
+                      semanticLabel: 'Delete plan',
+                      onPressed: () => confirmDeletePlan(
+                        context,
+                        plan: plan,
+                        onConfirm: () => store.deletePlan(plan.id),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                WoodPlankButton(
-                  label: '.ICS',
-                  width: 44,
-                  height: 44,
-                  padding: EdgeInsets.zero,
-                  textStyle: FriendexText.badge(color: FriendexColors.pixelInk),
-                  onPressed: () => store.exportFollowUpIcs(fu),
-                ),
-              ],
-            ),
+              );
+            },
           ),
           const SizedBox(height: 10),
         ],
@@ -350,6 +402,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
               moment: visibleMoments[i],
               isLast: i == visibleMoments.length - 1,
               onOpenPerson: widget.onOpenPerson,
+              onOpenGroup: widget.onOpenGroup,
             ),
 
         const SizedBox(height: 8),
@@ -466,15 +519,18 @@ class _LivingSpineRow extends StatelessWidget {
     required this.moment,
     required this.isLast,
     required this.onOpenPerson,
+    required this.onOpenGroup,
   });
 
   final Moment moment;
   final bool isLast;
   final ValueChanged<String> onOpenPerson;
+  final ValueChanged<String> onOpenGroup;
 
   @override
   Widget build(BuildContext context) {
     final store = FriendexScope.of(context);
+    final group = store.groupById(moment.groupId);
     final nodeColor = moment.isInPerson
         ? FriendexColors.accentEmerald
         : FriendexColors.accentGold;
@@ -547,6 +603,16 @@ class _LivingSpineRow extends StatelessWidget {
                                 spacing: 5,
                                 runSpacing: 4,
                                 children: [
+                                  if (group != null)
+                                    GestureDetector(
+                                      onTap: () => onOpenGroup(group.id),
+                                      child: TypePill(
+                                        label: group.name,
+                                        backgroundColor:
+                                            groupToneColor(group.toneKey),
+                                        textColor: FriendexColors.textInverse,
+                                      ),
+                                    ),
                                   for (final pid in moment.personIds)
                                     GestureDetector(
                                       onTap: () => onOpenPerson(pid),

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../data/repositories/friendex_repository.dart';
 import '../../../data/services/pixelator_service.dart';
+import '../../../domain/models/friend_group.dart';
 import '../../../domain/models/moment.dart';
 import '../../../domain/models/month_recap.dart';
 import '../../../domain/models/person.dart';
@@ -22,8 +23,12 @@ class FriendexStore extends ChangeNotifier {
   List<Moment> _moments = const [];
   List<Moment> get moments => List.unmodifiable(_moments);
 
-  List<FollowUpReminder> _followUps = const [];
-  List<FollowUpReminder> get followUps => List.unmodifiable(_followUps);
+  List<FollowUpReminder> _plans = const [];
+  List<FollowUpReminder> get plans => List.unmodifiable(_plans);
+  List<FollowUpReminder> get followUps => plans;
+
+  List<FriendGroup> _groups = const [];
+  List<FriendGroup> get groups => List.unmodifiable(_groups);
 
   Map<String, Uint8List> _media = const {};
   Uint8List? mediaBytesFor(String? id) => id == null ? null : _media[id];
@@ -35,17 +40,45 @@ class FriendexStore extends ChangeNotifier {
     final snap = await _repo.loadOrSeed();
     _people = snap.people;
     _moments = snap.moments;
-    _followUps = snap.followUps;
+    _plans = snap.followUps;
+    _groups = snap.groups;
     _media = Map<String, Uint8List>.from(snap.mediaCache);
     _isReady = true;
     notifyListeners();
   }
 
-  Person? personById(String id) {
+  Person? personById(String? id) {
+    if (id == null) return null;
     for (final p in _people) {
       if (p.id == id) return p;
     }
     return null;
+  }
+
+  FriendGroup? groupById(String? id) {
+    if (id == null) return null;
+    for (final g in _groups) {
+      if (g.id == id) return g;
+    }
+    return null;
+  }
+
+  List<FriendGroup> groupsForPerson(String personId) =>
+      _groups.where((g) => g.memberIds.contains(personId)).toList();
+
+  List<Moment> momentsForGroup(String groupId) =>
+      _moments.where((m) => m.groupId == groupId).toList();
+
+  List<FollowUpReminder> plansForGroup(String groupId) {
+    final list = _plans.where((p) => p.groupId == groupId).toList();
+    list.sort((a, b) => a.dueDate.compareTo(b.dueDate));
+    return list;
+  }
+
+  List<FollowUpReminder> plansForPerson(String personId) {
+    final list = _plans.where((p) => p.personId == personId).toList();
+    list.sort((a, b) => a.dueDate.compareTo(b.dueDate));
+    return list;
   }
 
   int meetupCount(String personId) => _repo.meetupCountFor(personId, _moments);
@@ -93,8 +126,8 @@ class FriendexStore extends ChangeNotifier {
     return list;
   }
 
-  List<FollowUpReminder> get pendingFollowUps {
-    final list = _followUps.where((f) => !f.isDone).toList();
+  List<FollowUpReminder> get pendingPlans {
+    final list = _plans.where((f) => !f.isDone).toList();
     list.sort((a, b) => a.dueDate.compareTo(b.dueDate));
     return list;
   }
@@ -192,6 +225,47 @@ class FriendexStore extends ChangeNotifier {
     await updatePerson(target.copyWith(isFavorite: !target.isFavorite));
   }
 
+  // --- Friend Circles / Groups ---
+
+  Future<FriendGroup> createGroup({
+    required String name,
+    required List<String> memberIds,
+    String toneKey = 'emerald',
+  }) async {
+    final group = FriendGroup(
+      id: 'g_${DateTime.now().microsecondsSinceEpoch}',
+      name: name.trim(),
+      memberIds: List<String>.from(memberIds.toSet()),
+      toneKey: toneKey,
+      createdAt: DateTime.now(),
+    );
+    _groups = [..._groups, group];
+    await _persist('CREATED GROUP: ${group.name.toUpperCase()}');
+    return group;
+  }
+
+  Future<void> updateGroup(FriendGroup updated) async {
+    _groups = _groups
+        .map((g) => g.id == updated.id
+            ? updated.copyWith(
+                name: updated.name.trim(),
+                memberIds: List<String>.from(updated.memberIds.toSet()),
+              )
+            : g)
+        .toList();
+    await _persist('UPDATED GROUP: ${updated.name.toUpperCase()}');
+  }
+
+  Future<void> deleteGroup(String groupId) async {
+    _groups = _groups.where((g) => g.id != groupId).toList();
+    // Remove plans tied exclusively to this group, while keeping memories intact
+    _plans = _plans.where((p) => p.groupId != groupId).toList();
+    _moments = _moments
+        .map((m) => m.groupId == groupId ? m.copyWith(clearGroupId: true) : m)
+        .toList();
+    await _persist('GROUP DELETED');
+  }
+
   Future<void> pixelateAndSaveAvatar({
     required String personId,
     required Uint8List rawImageBytes,
@@ -224,19 +298,25 @@ class FriendexStore extends ChangeNotifier {
     );
   }
 
-  /// Saves a moment (auto-creating any stub names), compresses up to 4 photos,
-  /// optionally attaches a follow-up reminder, and persists locally to IndexedDB.
+  /// Saves a moment (for people and/or a friend group), compresses up to 4 photos,
+  /// optionally attaches a plan, and persists locally to IndexedDB.
   Future<Moment> saveMoment({
     required List<String> existingPersonIds,
     required List<String> newStubNames,
+    String? groupId,
     required bool isInPerson,
     required String note,
     required String location,
     required List<Uint8List> attachedPhotoBytes,
-    DateTime? followUpDate,
-    String? followUpTitle,
+    DateTime? planDate,
+    String? planTitle,
   }) async {
     final resolvedIds = List<String>.from(existingPersonIds);
+
+    final group = groupById(groupId);
+    if (group != null && resolvedIds.isEmpty) {
+      resolvedIds.addAll(group.memberIds);
+    }
 
     for (final rawName in newStubNames) {
       final clean = rawName.trim();
@@ -264,56 +344,70 @@ class FriendexStore extends ChangeNotifier {
       photoIds.add(id);
     }
 
-    String? followUpId;
-    if (followUpDate != null && resolvedIds.isNotEmpty) {
-      final fu = FollowUpReminder(
+    String? createdPlanId;
+    if (planDate != null && (group != null || resolvedIds.isNotEmpty)) {
+      final defaultTitle = group != null
+          ? 'Plan with ${group.name}'
+          : 'Plan with ${personById(resolvedIds.first)?.name ?? "friend"}';
+      final plan = FollowUpReminder(
         id: 'f_${DateTime.now().microsecondsSinceEpoch}',
-        personId: resolvedIds.first,
-        title: (followUpTitle != null && followUpTitle.trim().isNotEmpty)
-            ? followUpTitle.trim()
-            : 'Follow up with ${personById(resolvedIds.first)?.name ?? "friend"}',
-        dueDate: followUpDate,
+        personId: group == null && resolvedIds.isNotEmpty
+            ? resolvedIds.first
+            : null,
+        groupId: group?.id,
+        title: (planTitle != null && planTitle.trim().isNotEmpty)
+            ? planTitle.trim()
+            : defaultTitle,
+        dueDate: planDate,
       );
-      _followUps = [..._followUps, fu];
-      followUpId = fu.id;
+      _plans = [..._plans, plan];
+      createdPlanId = plan.id;
     }
 
     final moment = Moment(
       id: 'm_${DateTime.now().microsecondsSinceEpoch}',
       personIds: resolvedIds,
+      groupId: group?.id,
       timestamp: DateTime.now(),
       isInPerson: isInPerson,
       note: note.trim(),
       location: location.trim(),
       photoIds: photoIds,
-      followUpId: followUpId,
+      followUpId: createdPlanId,
     );
 
     _moments = [moment, ..._moments];
-    await _persist('SAVED TO PEOPLE & TIMELINE');
+    await _persist('SAVED TO FRIENDEX & TIMELINE');
     return moment;
   }
 
-  Future<void> addFollowUp({
-    required String personId,
+  Future<void> addPlan({
+    String? personId,
+    String? groupId,
     required String title,
     required DateTime dueDate,
   }) async {
-    final fu = FollowUpReminder(
+    final plan = FollowUpReminder(
       id: 'f_${DateTime.now().microsecondsSinceEpoch}',
       personId: personId,
+      groupId: groupId,
       title: title.trim(),
       dueDate: dueDate,
     );
-    _followUps = [..._followUps, fu];
-    await _persist('FOLLOW-UP SAVED LOCALLY');
+    _plans = [..._plans, plan];
+    await _persist('PLAN SAVED LOCALLY');
   }
 
-  Future<void> toggleFollowUpDone(String followUpId) async {
-    _followUps = _followUps
-        .map((f) => f.id == followUpId ? f.copyWith(isDone: !f.isDone) : f)
+  Future<void> togglePlanDone(String planId) async {
+    _plans = _plans
+        .map((f) => f.id == planId ? f.copyWith(isDone: !f.isDone) : f)
         .toList();
-    await _persist('REMINDER UPDATED');
+    await _persist('PLAN UPDATED');
+  }
+
+  Future<void> deletePlan(String planId) async {
+    _plans = _plans.where((f) => f.id != planId).toList();
+    await _persist('PLAN DELETED');
   }
 
   Future<void> exportBirthdayIcs(Person person) async {
@@ -321,9 +415,13 @@ class FriendexStore extends ChangeNotifier {
     _setStatus('EXPORTED BIRTHDAY .ICS');
   }
 
-  Future<void> exportFollowUpIcs(FollowUpReminder reminder) async {
-    await _repo.exportFollowUpIcs(reminder, personById(reminder.personId));
-    _setStatus('EXPORTED FOLLOW-UP .ICS');
+  Future<void> exportPlanIcs(FollowUpReminder plan) async {
+    await _repo.exportPlanIcs(
+      plan,
+      person: personById(plan.personId),
+      group: groupById(plan.groupId),
+    );
+    _setStatus('EXPORTED PLAN .ICS');
   }
 
   Future<void> exportZipBackup() async {
@@ -331,7 +429,8 @@ class FriendexStore extends ChangeNotifier {
       FriendexSnapshot(
         people: _people,
         moments: _moments,
-        followUps: _followUps,
+        followUps: _plans,
+        groups: _groups,
         mediaCache: _media,
       ),
     );
@@ -343,7 +442,8 @@ class FriendexStore extends ChangeNotifier {
     if (restored == null) return false;
     _people = restored.people;
     _moments = restored.moments;
-    _followUps = restored.followUps;
+    _plans = restored.followUps;
+    _groups = restored.groups;
     _media = Map<String, Uint8List>.from(restored.mediaCache);
     _setStatus('RESTORED ${_people.length} ENTRIES FROM .ZIP');
     return true;
@@ -353,7 +453,8 @@ class FriendexStore extends ChangeNotifier {
     await _repo.persistAll(
       people: _people,
       moments: _moments,
-      followUps: _followUps,
+      followUps: _plans,
+      groups: _groups,
     );
     _setStatus(statusMessage);
   }

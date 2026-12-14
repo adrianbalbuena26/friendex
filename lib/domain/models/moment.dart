@@ -6,6 +6,7 @@ class Moment {
     required this.id,
     required this.personIds,
     required this.timestamp,
+    this.groupId,
     this.isInPerson = true,
     this.note = '',
     this.location = '',
@@ -17,6 +18,7 @@ class Moment {
   final String id;
   final List<String> personIds;
   final DateTime timestamp;
+  final String? groupId;
   final bool isInPerson;
   final String note;
   final String location;
@@ -31,6 +33,8 @@ class Moment {
     String? id,
     List<String>? personIds,
     DateTime? timestamp,
+    String? groupId,
+    bool clearGroupId = false,
     bool? isInPerson,
     String? note,
     String? location,
@@ -42,6 +46,7 @@ class Moment {
       id: id ?? this.id,
       personIds: personIds ?? this.personIds,
       timestamp: timestamp ?? this.timestamp,
+      groupId: clearGroupId ? null : (groupId ?? this.groupId),
       isInPerson: isInPerson ?? this.isInPerson,
       note: note ?? this.note,
       location: location ?? this.location,
@@ -55,6 +60,7 @@ class Moment {
         'id': id,
         'personIds': personIds,
         'timestamp': timestamp.toIso8601String(),
+        'groupId': groupId,
         'isInPerson': isInPerson,
         'note': note,
         'location': location,
@@ -68,6 +74,7 @@ class Moment {
         personIds: (json['personIds'] as List<dynamic>? ?? []).cast<String>(),
         timestamp: DateTime.tryParse(json['timestamp'] as String? ?? '') ??
             DateTime.now(),
+        groupId: json['groupId'] as String?,
         isInPerson: json['isInPerson'] as bool? ?? true,
         note: json['note'] as String? ?? '',
         location: json['location'] as String? ?? '',
@@ -81,14 +88,16 @@ class Moment {
 class FollowUpReminder {
   const FollowUpReminder({
     required this.id,
-    required this.personId,
+    this.personId,
+    this.groupId,
     required this.title,
     required this.dueDate,
     this.isDone = false,
   });
 
   final String id;
-  final String personId;
+  final String? personId;
+  final String? groupId;
   final String title;
   final DateTime dueDate;
   final bool isDone;
@@ -103,6 +112,7 @@ class FollowUpReminder {
   FollowUpReminder copyWith({
     String? id,
     String? personId,
+    String? groupId,
     String? title,
     DateTime? dueDate,
     bool? isDone,
@@ -110,6 +120,7 @@ class FollowUpReminder {
     return FollowUpReminder(
       id: id ?? this.id,
       personId: personId ?? this.personId,
+      groupId: groupId ?? this.groupId,
       title: title ?? this.title,
       dueDate: dueDate ?? this.dueDate,
       isDone: isDone ?? this.isDone,
@@ -119,6 +130,7 @@ class FollowUpReminder {
   Map<String, dynamic> toJson() => {
         'id': id,
         'personId': personId,
+        'groupId': groupId,
         'title': title,
         'dueDate': dueDate.toIso8601String(),
         'isDone': isDone,
@@ -127,7 +139,8 @@ class FollowUpReminder {
   factory FollowUpReminder.fromJson(Map<String, dynamic> json) =>
       FollowUpReminder(
         id: json['id'] as String,
-        personId: json['personId'] as String,
+        personId: json['personId'] as String?,
+        groupId: json['groupId'] as String?,
         title: json['title'] as String,
         dueDate: DateTime.tryParse(json['dueDate'] as String? ?? '') ??
             DateTime.now(),

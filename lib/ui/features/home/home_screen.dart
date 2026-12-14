@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../domain/models/friend_group.dart';
 import '../../../domain/models/moment.dart';
 import '../../../domain/models/person.dart';
 import '../../core/state/friendex_store.dart';
@@ -7,6 +8,7 @@ import '../../core/theme/friendex_theme.dart';
 import '../../core/widgets/pixel_art.dart';
 import '../../core/widgets/pixel_avatar.dart';
 import '../../core/widgets/pixel_wood_frame.dart';
+import '../../core/widgets/plan_dialogs.dart';
 import '../../core/widgets/type_pill.dart';
 import '../../core/widgets/wood_plank_button.dart';
 import '../../core/widgets/wood_signboard.dart';
@@ -15,6 +17,7 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.onOpenPerson,
+    required this.onOpenGroup,
     required this.onOpenPeopleTab,
     required this.onOpenTimelineTab,
     required this.onOpenMonthRecap,
@@ -22,6 +25,7 @@ class HomeScreen extends StatelessWidget {
   });
 
   final ValueChanged<String> onOpenPerson;
+  final ValueChanged<String> onOpenGroup;
   final VoidCallback onOpenPeopleTab;
   final VoidCallback onOpenTimelineTab;
   final VoidCallback onOpenMonthRecap;
@@ -33,10 +37,10 @@ class HomeScreen extends StatelessWidget {
     final now = DateTime.now();
     final recap = store.recapFor(now.year, now.month);
     final birthdays = store.upcomingBirthdays(withinDays: 45);
-    final followUps = store.pendingFollowUps;
+    final plans = store.pendingPlans;
     final favorites = store.favorites.take(3).toList();
     final recentMoments = store.moments.take(3).toList();
-    final reminderCount = birthdays.length + followUps.length;
+    final reminderCount = birthdays.length + plans.length;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
@@ -108,11 +112,11 @@ class HomeScreen extends StatelessWidget {
         ),
         const SizedBox(height: 20),
 
-        // 2. Birthdays & Follow-ups
+        // 2. Birthdays & Plans
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const WoodSignboard(title: 'BIRTHDAYS & FOLLOW-UPS'),
+            const WoodSignboard(title: 'BIRTHDAYS & PLANS'),
             SkyPill(label: '$reminderCount UPCOMING'),
           ],
         ),
@@ -120,7 +124,7 @@ class HomeScreen extends StatelessWidget {
         if (reminderCount == 0)
           PixelWoodFrame(
             child: Text(
-              'No upcoming birthdays or follow-ups yet. Tap + to log a moment or add a birthday on any person.',
+              'No upcoming birthdays or plans yet. Tap + to log a moment or add a birthday or plan on any person or group.',
               style: FriendexText.bodySecondary(
                 color: FriendexColors.textSecondary,
               ),
@@ -135,12 +139,25 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
           ],
-          for (final fu in followUps.take(2)) ...[
-            _FollowUpReminderCard(
-              reminder: fu,
-              person: store.personById(fu.personId),
-              onToggleDone: () => store.toggleFollowUpDone(fu.id),
-              onExportIcs: () => store.exportFollowUpIcs(fu),
+          for (final plan in plans.take(3)) ...[
+            _PlanReminderCard(
+              plan: plan,
+              person: store.personById(plan.personId),
+              group: store.groupById(plan.groupId),
+              onTapTarget: () {
+                if (plan.groupId != null) {
+                  onOpenGroup(plan.groupId!);
+                } else if (plan.personId != null) {
+                  onOpenPerson(plan.personId!);
+                }
+              },
+              onToggleDone: () => store.togglePlanDone(plan.id),
+              onExportIcs: () => store.exportPlanIcs(plan),
+              onDelete: () => confirmDeletePlan(
+                context,
+                plan: plan,
+                onConfirm: () => store.deletePlan(plan.id),
+              ),
             ),
             const SizedBox(height: 10),
           ],
@@ -287,6 +304,7 @@ class HomeScreen extends StatelessWidget {
               moment: recentMoments[i],
               warmTone: i.isOdd,
               onOpenPerson: onOpenPerson,
+              onOpenGroup: onOpenGroup,
             ),
             const SizedBox(height: 10),
           ],
@@ -556,22 +574,28 @@ class _BirthdayReminderCard extends StatelessWidget {
   }
 }
 
-class _FollowUpReminderCard extends StatelessWidget {
-  const _FollowUpReminderCard({
-    required this.reminder,
+class _PlanReminderCard extends StatelessWidget {
+  const _PlanReminderCard({
+    required this.plan,
     required this.person,
+    required this.group,
+    required this.onTapTarget,
     required this.onToggleDone,
     required this.onExportIcs,
+    required this.onDelete,
   });
 
-  final FollowUpReminder reminder;
+  final FollowUpReminder plan;
   final Person? person;
+  final FriendGroup? group;
+  final VoidCallback onTapTarget;
   final VoidCallback onToggleDone;
   final VoidCallback onExportIcs;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
-    final diff = reminder.daysFrom();
+    final diff = plan.daysFrom();
     final tag = diff < 0
         ? 'OVERDUE'
         : (diff == 0
@@ -592,45 +616,66 @@ class _FollowUpReminderCard extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  reminder.title,
-                  style: FriendexText.bodyPrimary(),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    TypePill(
-                      label: tag,
-                      backgroundColor: FriendexColors.accentCobalt,
-                      textColor: FriendexColors.textInverse,
-                    ),
-                    Text(
-                      person != null ? person!.name : 'Follow-up',
-                      style: FriendexText.caption(),
-                    ),
-                  ],
-                ),
-              ],
+            child: GestureDetector(
+              onTap: onTapTarget,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    plan.title,
+                    style: FriendexText.bodyPrimary(),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      TypePill(
+                        label: tag,
+                        backgroundColor: FriendexColors.accentCobalt,
+                        textColor: FriendexColors.textInverse,
+                      ),
+                      if (group != null)
+                        TypePill(
+                          label: group!.name,
+                          backgroundColor: groupToneColor(group!.toneKey),
+                          textColor: FriendexColors.textInverse,
+                        )
+                      else
+                        Text(
+                          person != null ? person!.name : 'Plan',
+                          style: FriendexText.caption(),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           WoodPlankButton(
             label: '.ICS',
             tone: WoodTone.oak,
-            width: 44,
-            height: 44,
+            width: 42,
+            height: 42,
             padding: EdgeInsets.zero,
             textStyle: FriendexText.badge(color: FriendexColors.pixelInk),
-            semanticLabel: 'Export follow-up calendar event',
+            semanticLabel: 'Export plan calendar event',
             onPressed: onExportIcs,
+          ),
+          const SizedBox(width: 6),
+          WoodPlankButton(
+            label: 'DEL',
+            tone: WoodTone.crimson,
+            width: 42,
+            height: 42,
+            padding: EdgeInsets.zero,
+            textStyle: FriendexText.badge(color: FriendexColors.textInverse),
+            semanticLabel: 'Delete plan',
+            onPressed: onDelete,
           ),
         ],
       ),
@@ -701,15 +746,18 @@ class _HomeMemoryCard extends StatelessWidget {
     required this.moment,
     required this.warmTone,
     required this.onOpenPerson,
+    required this.onOpenGroup,
   });
 
   final Moment moment;
   final bool warmTone;
   final ValueChanged<String> onOpenPerson;
+  final ValueChanged<String> onOpenGroup;
 
   @override
   Widget build(BuildContext context) {
     final store = FriendexScope.of(context);
+    final group = store.groupById(moment.groupId);
     final hasThumb =
         moment.photoIds.isNotEmpty || moment.samplePhotoKey != null;
 
@@ -738,6 +786,15 @@ class _HomeMemoryCard extends StatelessWidget {
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
+                    if (group != null)
+                      GestureDetector(
+                        onTap: () => onOpenGroup(group.id),
+                        child: TypePill(
+                          label: group.name,
+                          backgroundColor: groupToneColor(group.toneKey),
+                          textColor: FriendexColors.textInverse,
+                        ),
+                      ),
                     for (final pid in moment.personIds)
                       GestureDetector(
                         onTap: () => onOpenPerson(pid),

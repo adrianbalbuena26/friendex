@@ -7,6 +7,7 @@ import 'package:friendex/data/services/ics_service.dart';
 import 'package:friendex/data/services/local_db_service.dart';
 import 'package:friendex/data/services/pixelator_service.dart';
 import 'package:friendex/data/services/zip_backup_service.dart';
+import 'package:friendex/domain/models/friend_group.dart';
 import 'package:friendex/domain/models/moment.dart';
 import 'package:friendex/domain/models/person.dart';
 import 'package:friendex/ui/core/state/friendex_store.dart';
@@ -57,7 +58,7 @@ void main() {
       expect(decoded.height, 128);
     });
 
-    test('generates RFC 5545 .ics calendar events for birthdays and follow-ups', () {
+    test('generates RFC 5545 .ics calendar events for birthdays and plans', () {
       final ics = IcsService();
       final person = Person(
         id: 'p1',
@@ -73,17 +74,32 @@ void main() {
       expect(bdayIcs, contains("Maya Lin's Birthday"));
       expect(bdayIcs, contains('Matcha Mille Crepe'));
 
-      final fu = FollowUpReminder(
+      final plan = FollowUpReminder(
         id: 'f1',
         personId: 'p1',
         title: 'Ask about demo day',
         dueDate: DateTime(2026, 12, 15),
       );
-      final fuIcs = ics.buildFollowUpEvent(fu, person);
-      expect(fuIcs, contains('Ask about demo day (Maya Lin)'));
+      final planIcs = ics.buildPlanEvent(plan, person: person);
+      expect(planIcs, contains('Ask about demo day (Maya Lin)'));
+
+      final group = FriendGroup(
+        id: 'g1',
+        name: 'Coffee Crew',
+        memberIds: const ['p1'],
+        createdAt: DateTime(2026, 12, 1),
+      );
+      final groupPlan = FollowUpReminder(
+        id: 'f2',
+        groupId: 'g1',
+        title: 'Saturday Matcha Run',
+        dueDate: DateTime(2026, 12, 20),
+      );
+      final groupIcs = ics.buildPlanEvent(groupPlan, group: group);
+      expect(groupIcs, contains('Saturday Matcha Run (Coffee Crew)'));
     });
 
-    test('round-trips local ZIP backup with people, moments, and binary media', () {
+    test('round-trips local ZIP backup with people, groups, moments, and media', () {
       final zip = ZipBackupService();
       final person = Person(
         id: 'p1',
@@ -91,9 +107,17 @@ void main() {
         name: 'Maya Lin',
         createdAt: DateTime(2026, 12, 1),
       );
+      final group = FriendGroup(
+        id: 'g1',
+        name: 'College Barkada',
+        memberIds: const ['p1'],
+        toneKey: 'cobalt',
+        createdAt: DateTime(2026, 12, 2),
+      );
       final moment = Moment(
         id: 'm1',
         personIds: const ['p1'],
+        groupId: 'g1',
         timestamp: DateTime(2026, 12, 13),
         note: 'Iced matcha',
         photoIds: const ['photo_1.jpg'],
@@ -105,6 +129,7 @@ void main() {
           people: [person],
           moments: [moment],
           followUps: const [],
+          groups: [group],
           media: {'photo_1.jpg': mediaBytes},
         ),
       );
@@ -112,18 +137,21 @@ void main() {
 
       expect(decoded.people.length, 1);
       expect(decoded.people.first.name, 'Maya Lin');
-      expect(decoded.moments.first.note, 'Iced matcha');
+      expect(decoded.groups.length, 1);
+      expect(decoded.groups.first.name, 'College Barkada');
+      expect(decoded.moments.first.groupId, 'g1');
       expect(decoded.media['photo_1.jpg'], equals(mediaBytes));
     });
 
-    test('starts 100% empty and auto-creates stub Pokédex entry when saving a moment', () async {
+    test('starts 100% empty and auto-creates stub entry when saving a moment', () async {
       final store = FriendexStore(
         repository: FriendexRepository(db: LocalDbService()),
       );
       await store.initialize();
       expect(store.people, isEmpty);
       expect(store.moments, isEmpty);
-      expect(store.followUps, isEmpty);
+      expect(store.plans, isEmpty);
+      expect(store.groups, isEmpty);
 
       await store.saveMoment(
         existingPersonIds: const [],
@@ -140,6 +168,50 @@ void main() {
       expect(tara.isStub, isTrue);
       expect(store.meetupCount(tara.id), 1);
       expect(store.currentStreak(tara.id), 1);
+    });
+
+    test('creates a Friend Circle, sets and deletes Plans, and logs Group Moments', () async {
+      final store = FriendexStore(
+        repository: FriendexRepository(db: LocalDbService()),
+      );
+      await store.initialize();
+
+      final p1 = await store.createPerson(name: 'Maya Lin');
+      final p2 = await store.createPerson(name: 'Kenji Sato');
+
+      final group = await store.createGroup(
+        name: 'Coffee Crew',
+        memberIds: [p1.id, p2.id],
+        toneKey: 'amber',
+      );
+      expect(store.groups.length, 1);
+      expect(store.groupsForPerson(p1.id).first.id, group.id);
+
+      // Add a Plan for the Friend Circle and then delete it (cancelled)
+      await store.addPlan(
+        groupId: group.id,
+        title: 'Sunday Brunch',
+        dueDate: DateTime(2026, 12, 21),
+      );
+      expect(store.plansForGroup(group.id).length, 1);
+      final planId = store.plansForGroup(group.id).first.id;
+      await store.deletePlan(planId);
+      expect(store.plansForGroup(group.id), isEmpty);
+      expect(store.pendingPlans, isEmpty);
+
+      // Add a Moment specifically for the Friend Circle
+      await store.saveMoment(
+        existingPersonIds: const [],
+        newStubNames: const [],
+        groupId: group.id,
+        isInPerson: true,
+        note: 'Caught up over hojicha lattes',
+        location: 'Kissa Coffee',
+        attachedPhotoBytes: const [],
+      );
+      expect(store.momentsForGroup(group.id).length, 1);
+      expect(store.meetupCount(p1.id), 1);
+      expect(store.meetupCount(p2.id), 1);
     });
   });
 }

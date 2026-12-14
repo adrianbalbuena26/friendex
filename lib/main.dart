@@ -8,6 +8,7 @@ import 'ui/core/widgets/pokedex_header.dart';
 import 'ui/core/widgets/sky_scaffold.dart';
 import 'ui/features/capture/save_moment_sheet.dart';
 import 'ui/features/home/home_screen.dart';
+import 'ui/features/people/group_detail_screen.dart';
 import 'ui/features/people/people_list_screen.dart';
 import 'ui/features/people/person_detail_screen.dart';
 import 'ui/features/recap/month_recap_screen.dart';
@@ -71,11 +72,14 @@ class _FriendexShell extends StatefulWidget {
 class _FriendexShellState extends State<_FriendexShell> {
   FriendexTab _activeTab = FriendexTab.home;
 
-  void _openQuickCapture([String? initialPersonId]) {
+  void _openQuickCapture({String? initialPersonId, String? initialGroupId}) {
     Navigator.of(context).push<bool>(
       MaterialPageRoute(
         fullscreenDialog: true,
-        builder: (_) => SaveMomentScreen(initialPersonId: initialPersonId),
+        builder: (_) => SaveMomentScreen(
+          initialPersonId: initialPersonId,
+          initialGroupId: initialGroupId,
+        ),
       ),
     );
   }
@@ -85,7 +89,22 @@ class _FriendexShellState extends State<_FriendexShell> {
       MaterialPageRoute(
         builder: (_) => PersonDetailScreen(
           personId: personId,
-          onLogMomentForPerson: (pid) => _openQuickCapture(pid),
+          onLogMomentForPerson: (pid) =>
+              _openQuickCapture(initialPersonId: pid),
+          onOpenGroup: _openGroupDetail,
+          onSwitchTab: (tab) => setState(() => _activeTab = tab),
+        ),
+      ),
+    );
+  }
+
+  void _openGroupDetail(String groupId) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => GroupDetailScreen(
+          groupId: groupId,
+          onOpenPerson: _openPersonDetail,
+          onLogMomentForGroup: (gid) => _openQuickCapture(initialGroupId: gid),
           onSwitchTab: (tab) => setState(() => _activeTab = tab),
         ),
       ),
@@ -132,6 +151,7 @@ class _FriendexShellState extends State<_FriendexShell> {
         children: [
           HomeScreen(
             onOpenPerson: _openPersonDetail,
+            onOpenGroup: _openGroupDetail,
             onOpenPeopleTab: () => setState(() => _activeTab = FriendexTab.people),
             onOpenTimelineTab: () =>
                 setState(() => _activeTab = FriendexTab.timeline),
@@ -140,10 +160,12 @@ class _FriendexShellState extends State<_FriendexShell> {
           ),
           PeopleListScreen(
             onOpenPerson: _openPersonDetail,
+            onOpenGroup: _openGroupDetail,
             onOpenQuickCapture: () => _openQuickCapture(),
           ),
           TimelineScreen(
             onOpenPerson: _openPersonDetail,
+            onOpenGroup: _openGroupDetail,
             onOpenMonthRecap: _openMonthRecap,
             onOpenQuickCapture: () => _openQuickCapture(),
           ),

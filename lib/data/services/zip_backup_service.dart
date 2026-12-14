@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:archive/archive.dart';
 
+import '../../domain/models/friend_group.dart';
 import '../../domain/models/moment.dart';
 import '../../domain/models/person.dart';
 
@@ -10,12 +11,14 @@ class FriendexBackupBundle {
     required this.people,
     required this.moments,
     required this.followUps,
+    this.groups = const [],
     required this.media,
   });
 
   final List<Person> people;
   final List<Moment> moments;
   final List<FollowUpReminder> followUps;
+  final List<FriendGroup> groups;
   final Map<String, Uint8List> media;
 }
 
@@ -27,11 +30,12 @@ class ZipBackupService {
     final archive = Archive();
 
     final payload = jsonEncode({
-      'schemaVersion': 1,
+      'schemaVersion': 2,
       'exportedAt': DateTime.now().toIso8601String(),
       'people': bundle.people.map((p) => p.toJson()).toList(),
       'moments': bundle.moments.map((m) => m.toJson()).toList(),
       'followUps': bundle.followUps.map((f) => f.toJson()).toList(),
+      'groups': bundle.groups.map((g) => g.toJson()).toList(),
     });
     final payloadBytes = utf8.encode(payload);
     archive.addFile(ArchiveFile(_dataFileName, payloadBytes.length, payloadBytes));
@@ -77,11 +81,15 @@ class ZipBackupService {
     final followUps = (jsonMap['followUps'] as List<dynamic>? ?? [])
         .map((e) => FollowUpReminder.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
+    final groups = (jsonMap['groups'] as List<dynamic>? ?? [])
+        .map((e) => FriendGroup.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
 
     return FriendexBackupBundle(
       people: people,
       moments: moments,
       followUps: followUps,
+      groups: groups,
       media: media,
     );
   }

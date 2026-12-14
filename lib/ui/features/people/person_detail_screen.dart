@@ -9,6 +9,7 @@ import '../../core/widgets/bottom_nav_dock.dart';
 import '../../core/widgets/pixel_art.dart';
 import '../../core/widgets/pixel_avatar.dart';
 import '../../core/widgets/pixel_wood_frame.dart';
+import '../../core/widgets/plan_dialogs.dart';
 import '../../core/widgets/pokedex_header.dart';
 import '../../core/widgets/rpg_radar_chart.dart';
 import '../../core/widgets/rpg_stat_bar.dart';
@@ -22,11 +23,13 @@ class PersonDetailScreen extends StatelessWidget {
     super.key,
     required this.personId,
     required this.onLogMomentForPerson,
+    required this.onOpenGroup,
     required this.onSwitchTab,
   });
 
   final String personId;
   final ValueChanged<String> onLogMomentForPerson;
+  final ValueChanged<String> onOpenGroup;
   final ValueChanged<FriendexTab> onSwitchTab;
 
   @override
@@ -58,6 +61,8 @@ class PersonDetailScreen extends StatelessWidget {
         .where((m) => m.personIds.contains(person.id))
         .take(5)
         .toList();
+    final personPlans = store.plansForPerson(person.id);
+    final personGroups = store.groupsForPerson(person.id);
 
     return SkyScaffold(
       header: PokedexHeader.detail(
@@ -147,7 +152,18 @@ class PersonDetailScreen extends StatelessWidget {
                                   children: [
                                     for (final t in person.types)
                                       TypePill(label: t),
-                                    if (person.types.isEmpty)
+                                    for (final g in personGroups)
+                                      GestureDetector(
+                                        onTap: () => onOpenGroup(g.id),
+                                        child: TypePill(
+                                          label: g.name,
+                                          backgroundColor:
+                                              groupToneColor(g.toneKey),
+                                          textColor: FriendexColors.textInverse,
+                                        ),
+                                      ),
+                                    if (person.types.isEmpty &&
+                                        personGroups.isEmpty)
                                       const TypePill(
                                         label: 'NEW FRIEND',
                                         backgroundColor:
@@ -459,7 +475,7 @@ class PersonDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // 6. Primary CTAs (+ LOG MOMENT & + FOLLOW-UP)
+          // 6. Primary CTAs (+ LOG MOMENT & + ADD PLAN)
           Row(
             children: [
               Expanded(
@@ -474,15 +490,109 @@ class PersonDetailScreen extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: WoodPlankButton(
-                  label: '+ FOLLOW-UP',
+                  label: '+ ADD PLAN',
                   tone: WoodTone.oak,
                   expand: true,
                   height: 46,
-                  onPressed: () => _showAddFollowUpModal(context, person),
+                  onPressed: () => showAddPlanModal(context, person: person),
                 ),
               ),
             ],
           ),
+
+          // 6b. Person's Plans (with Done toggle, .ICS, and Delete)
+          if (personPlans.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const WoodSignboard(title: 'PLANS'),
+                SkyPill(label: '${personPlans.length} SAVED'),
+              ],
+            ),
+            const SizedBox(height: 10),
+            for (final plan in personPlans) ...[
+              PixelWoodFrame(
+                padding: const EdgeInsets.all(10),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => store.togglePlanDone(plan.id),
+                      child: InlineIconTile(
+                        spec: plan.isDone
+                            ? PixelSprites.checkGreen
+                            : PixelSprites.scroll,
+                        tileSize: 36,
+                        iconSize: 16,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            plan.title,
+                            style: FriendexText.bodyPrimary(
+                              color: plan.isDone
+                                  ? FriendexColors.textMuted
+                                  : FriendexColors.textPrimary,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          Wrap(
+                            spacing: 6,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              TypePill(
+                                label: plan.isDone
+                                    ? 'DONE'
+                                    : shortPlanDate(plan.dueDate),
+                                backgroundColor: plan.isDone
+                                    ? FriendexColors.accentEmerald
+                                    : FriendexColors.accentCobalt,
+                                textColor: FriendexColors.textInverse,
+                              ),
+                              Text('Plan', style: FriendexText.caption()),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    WoodPlankButton(
+                      label: '.ICS',
+                      width: 42,
+                      height: 40,
+                      padding: EdgeInsets.zero,
+                      textStyle:
+                          FriendexText.badge(color: FriendexColors.pixelInk),
+                      onPressed: () => store.exportPlanIcs(plan),
+                    ),
+                    const SizedBox(width: 6),
+                    WoodPlankButton(
+                      label: 'DEL',
+                      tone: WoodTone.crimson,
+                      width: 42,
+                      height: 40,
+                      padding: EdgeInsets.zero,
+                      textStyle:
+                          FriendexText.badge(color: FriendexColors.textInverse),
+                      semanticLabel: 'Delete plan',
+                      onPressed: () => confirmDeletePlan(
+                        context,
+                        plan: plan,
+                        onConfirm: () => store.deletePlan(plan.id),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+          ],
 
           // 7. Person's Recent Moments
           if (personMoments.isNotEmpty) ...[
@@ -945,94 +1055,6 @@ class PersonDetailScreen extends StatelessWidget {
           },
         );
       },
-    );
-  }
-
-  Future<void> _showAddFollowUpModal(BuildContext context, Person person) async {
-    final store = FriendexScope.of(context);
-    final titleCtrl = TextEditingController();
-    DateTime due = DateTime.now().add(const Duration(days: 3));
-
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => Dialog(
-          insetPadding: const EdgeInsets.symmetric(horizontal: 18),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 370),
-            child: PixelWoodFrame(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('NEW FOLLOW-UP', style: FriendexText.headingCard()),
-                      WoodPlankButton(
-                        label: 'X',
-                        width: 36,
-                        height: 36,
-                        padding: EdgeInsets.zero,
-                        onPressed: () => Navigator.of(ctx).pop(),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  _EditField(
-                    label: 'REMINDER FOR ${person.name.toUpperCase()}',
-                    controller: titleCtrl,
-                    maxLines: 2,
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'DUE: ${_bdayShort(due)}, ${due.year}',
-                        style: FriendexText.badge(),
-                      ),
-                      WoodPlankButton(
-                        label: 'PICK DATE',
-                        height: 38,
-                        onPressed: () async {
-                          final picked = await showDatePicker(
-                            context: ctx,
-                            initialDate: due,
-                            firstDate: DateTime.now(),
-                            lastDate:
-                                DateTime.now().add(const Duration(days: 365)),
-                          );
-                          if (picked != null) {
-                            setModalState(() => due = picked);
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  WoodPlankButton(
-                    label: 'SAVE FOLLOW-UP',
-                    tone: WoodTone.crimson,
-                    expand: true,
-                    height: 46,
-                    onPressed: () async {
-                      if (titleCtrl.text.trim().isEmpty) return;
-                      await store.addFollowUp(
-                        personId: person.id,
-                        title: titleCtrl.text,
-                        dueDate: due,
-                      );
-                      if (ctx.mounted) Navigator.of(ctx).pop();
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

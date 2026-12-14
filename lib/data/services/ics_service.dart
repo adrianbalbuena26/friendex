@@ -1,3 +1,4 @@
+import '../../domain/models/friend_group.dart';
 import '../../domain/models/moment.dart';
 import '../../domain/models/person.dart';
 
@@ -42,14 +43,20 @@ class IcsService {
     ].join('\r\n');
   }
 
-  String buildFollowUpEvent(FollowUpReminder reminder, Person? person) {
+  String buildPlanEvent(
+    FollowUpReminder plan, {
+    Person? person,
+    FriendGroup? group,
+  }) {
     final day = DateTime(
-      reminder.dueDate.year,
-      reminder.dueDate.month,
-      reminder.dueDate.day,
+      plan.dueDate.year,
+      plan.dueDate.month,
+      plan.dueDate.day,
     );
     final nextDay = day.add(const Duration(days: 1));
-    final who = person != null ? ' (${person.name})' : '';
+    final who = group != null
+        ? ' (${group.name})'
+        : (person != null ? ' (${person.name})' : '');
 
     return [
       'BEGIN:VCALENDAR',
@@ -57,16 +64,16 @@ class IcsService {
       'PRODID:-//Friendex//Local PWA//EN',
       'CALSCALE:GREGORIAN',
       'BEGIN:VEVENT',
-      'UID:friendex-followup-${reminder.id}@local',
+      'UID:friendex-plan-${plan.id}@local',
       'DTSTAMP:${_utcStamp(DateTime.now())}',
       'DTSTART;VALUE=DATE:${_dateOnly(day)}',
       'DTEND;VALUE=DATE:${_dateOnly(nextDay)}',
-      'SUMMARY:${_escape("${reminder.title}$who")}',
-      'DESCRIPTION:${_escape("Follow-up reminder created in Friendex (100% local).")}',
+      'SUMMARY:${_escape("${plan.title}$who")}',
+      'DESCRIPTION:${_escape("Plan created in Friendex (100% local).")}',
       'BEGIN:VALARM',
       'TRIGGER:-PT3H',
       'ACTION:DISPLAY',
-      'DESCRIPTION:${_escape(reminder.title)}',
+      'DESCRIPTION:${_escape(plan.title)}',
       'END:VALARM',
       'END:VEVENT',
       'END:VCALENDAR',

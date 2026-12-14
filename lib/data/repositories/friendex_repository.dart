@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../../domain/models/friend_group.dart';
 import '../../domain/models/moment.dart';
 import '../../domain/models/month_recap.dart';
 import '../../domain/models/person.dart';
@@ -15,12 +16,14 @@ class FriendexSnapshot {
     required this.people,
     required this.moments,
     required this.followUps,
+    this.groups = const [],
     required this.mediaCache,
   });
 
   final List<Person> people;
   final List<Moment> moments;
   final List<FollowUpReminder> followUps;
+  final List<FriendGroup> groups;
   final Map<String, Uint8List> mediaCache;
 }
 
@@ -40,6 +43,7 @@ class FriendexRepository {
   static const _peopleKey = 'people_v1';
   static const _momentsKey = 'moments_v1';
   static const _followUpsKey = 'follow_ups_v1';
+  static const _groupsKey = 'groups_v1';
 
   final LocalDbService db;
   final PixelatorService pixelator;
@@ -54,18 +58,21 @@ class FriendexRepository {
         people: [],
         moments: [],
         followUps: [],
+        groups: [],
         mediaCache: {},
       );
       await persistAll(
         people: empty.people,
         moments: empty.moments,
         followUps: empty.followUps,
+        groups: empty.groups,
       );
       return empty;
     }
 
     final rawMoments = await db.readStateJson(_momentsKey);
     final rawFollowUps = await db.readStateJson(_followUpsKey);
+    final rawGroups = await db.readStateJson(_groupsKey);
 
     final people = (jsonDecode(rawPeople) as List<dynamic>)
         .map((e) => Person.fromJson(Map<String, dynamic>.from(e as Map)))
@@ -81,12 +88,19 @@ class FriendexRepository {
                 FollowUpReminder.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList()
         : <FollowUpReminder>[];
+    final groups = rawGroups != null
+        ? (jsonDecode(rawGroups) as List<dynamic>)
+            .map((e) =>
+                FriendGroup.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList()
+        : <FriendGroup>[];
     final media = await db.readAllMedia();
 
     return FriendexSnapshot(
       people: people,
       moments: moments,
       followUps: followUps,
+      groups: groups,
       mediaCache: media,
     );
   }
@@ -95,6 +109,7 @@ class FriendexRepository {
     required List<Person> people,
     required List<Moment> moments,
     required List<FollowUpReminder> followUps,
+    List<FriendGroup> groups = const [],
   }) async {
     await db.writeStateJson(
       _peopleKey,
@@ -107,6 +122,10 @@ class FriendexRepository {
     await db.writeStateJson(
       _followUpsKey,
       jsonEncode(followUps.map((f) => f.toJson()).toList()),
+    );
+    await db.writeStateJson(
+      _groupsKey,
+      jsonEncode(groups.map((g) => g.toJson()).toList()),
     );
   }
 
@@ -308,6 +327,7 @@ class FriendexRepository {
         people: snapshot.people,
         moments: snapshot.moments,
         followUps: snapshot.followUps,
+        groups: snapshot.groups,
         media: snapshot.mediaCache,
       ),
     );
@@ -334,11 +354,13 @@ class FriendexRepository {
       people: bundle.people,
       moments: bundle.moments,
       followUps: bundle.followUps,
+      groups: bundle.groups,
     );
     return FriendexSnapshot(
       people: bundle.people,
       moments: bundle.moments,
       followUps: bundle.followUps,
+      groups: bundle.groups,
       mediaCache: bundle.media,
     );
   }
@@ -354,11 +376,15 @@ class FriendexRepository {
     );
   }
 
-  Future<void> exportFollowUpIcs(FollowUpReminder reminder, Person? person) async {
-    final content = ics.buildFollowUpEvent(reminder, person);
+  Future<void> exportPlanIcs(
+    FollowUpReminder plan, {
+    Person? person,
+    FriendGroup? group,
+  }) async {
+    final content = ics.buildPlanEvent(plan, person: person, group: group);
     await webIo.downloadTextFile(
       content: content,
-      fileName: 'friendex-followup-${reminder.id}.ics',
+      fileName: 'friendex-plan-${plan.id}.ics',
       mimeType: 'text/calendar;charset=utf-8',
     );
   }
