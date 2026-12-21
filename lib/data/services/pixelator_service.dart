@@ -106,6 +106,31 @@ class PixelatorService {
     return Uint8List.fromList(img.encodePng(crisp));
   }
 
+  /// Crops a person's uploaded/taken photo to a centered square and saves it
+  /// cleanly as-is (no pixelation) for crisp display in Friendex.
+  Uint8List? prepareRawSquareAvatar(Uint8List sourceBytes, {int size = 384}) {
+    final decoded = img.decodeImage(sourceBytes);
+    if (decoded == null) return null;
+    final baked = img.bakeOrientation(decoded);
+    final side = baked.width < baked.height ? baked.width : baked.height;
+    final cropped = img.copyCrop(
+      baked,
+      x: (baked.width - side) ~/ 2,
+      y: (baked.height - side) ~/ 2,
+      width: side,
+      height: side,
+    );
+    final resized = side > size
+        ? img.copyResize(
+            cropped,
+            width: size,
+            height: size,
+            interpolation: img.Interpolation.linear,
+          )
+        : cropped;
+    return Uint8List.fromList(img.encodeJpg(resized, quality: 88));
+  }
+
   /// Compresses an uploaded moment photo for fast local IndexedDB storage.
   Uint8List? compressMomentPhoto(Uint8List sourceBytes, {int maxEdge = 900}) {
     final decoded = img.decodeImage(sourceBytes);

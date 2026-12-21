@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
-import '../../../data/services/pixelator_service.dart';
 import '../../../domain/models/friend_group.dart';
 import '../../../domain/models/person.dart';
 import '../../core/state/friendex_store.dart';
@@ -222,11 +221,11 @@ class _PeopleListScreenState extends State<PeopleListScreen> {
         ),
         const SizedBox(height: 18),
 
-        // Friend Circles / Groups Section
+        // Circle of Friends / Groups Section
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const WoodSignboard(title: 'FRIEND CIRCLES'),
+            const WoodSignboard(title: 'CIRCLE OF FRIENDS'),
             SkyPill(
               label: '+ NEW GROUP',
               onTap: () => showCreateOrEditGroupModal(context),
@@ -274,11 +273,11 @@ class _PeopleListScreenState extends State<PeopleListScreen> {
           ],
         const SizedBox(height: 16),
 
-        // Pokédex Entries Header + Sort Toggle
+        // Friends Header + Sort Toggle
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const WoodSignboard(title: 'POKÉDEX ENTRIES'),
+            const WoodSignboard(title: 'FRIENDS'),
             SkyPill(
               label: 'SORT: ${_sortLabel(_sort)}',
               onTap: () {
@@ -353,6 +352,11 @@ class _PeopleListScreenState extends State<PeopleListScreen> {
               meetups: store.meetupCount(p.id),
               streak: store.currentStreak(p.id),
               onTap: () => widget.onOpenPerson(p.id),
+              onRemove: () => confirmRemovePerson(
+                context,
+                person: p,
+                onConfirm: () => store.deletePerson(p.id),
+              ),
             ),
             const SizedBox(height: 10),
           ],
@@ -399,8 +403,6 @@ class _PeopleListScreenState extends State<PeopleListScreen> {
     final selectedTypes = <String>{'Close Friend'};
     DateTime? birthday;
     Uint8List? pickedRaw;
-    Uint8List? pixelPreview;
-    var preset = PixelPalettePreset.pokedexWarm;
 
     await showDialog<void>(
       context: context,
@@ -421,7 +423,7 @@ class _PeopleListScreenState extends State<PeopleListScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('NEW POKÉDEX ENTRY',
+                            Text('NEW FRIEND',
                                 style: FriendexText.headingCard()),
                             WoodPlankButton(
                               label: 'X',
@@ -433,7 +435,7 @@ class _PeopleListScreenState extends State<PeopleListScreen> {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        // Photo-to-Pixel Picker Preview
+                        // Direct Photo Upload / Take Photo (displayed as-is!)
                         Row(
                           children: [
                             Container(
@@ -449,11 +451,13 @@ class _PeopleListScreenState extends State<PeopleListScreen> {
                               ),
                               clipBehavior: Clip.hardEdge,
                               alignment: Alignment.center,
-                              child: pixelPreview != null
+                              child: pickedRaw != null
                                   ? Image.memory(
-                                      pixelPreview!,
+                                      pickedRaw!,
+                                      width: 72,
+                                      height: 72,
                                       fit: BoxFit.cover,
-                                      filterQuality: FilterQuality.none,
+                                      filterQuality: FilterQuality.medium,
                                     )
                                   : PixelArtWidget(
                                       grid: PixelSprites
@@ -469,26 +473,21 @@ class _PeopleListScreenState extends State<PeopleListScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   WoodPlankButton(
-                                    label: 'PIXELATE PHOTO',
+                                    label: pickedRaw == null
+                                        ? 'UPLOAD / TAKE PHOTO'
+                                        : 'CHANGE PHOTO',
                                     tone: WoodTone.gold,
                                     height: 40,
                                     onPressed: () async {
                                       final bytes =
                                           await store.pickImageFromDevice();
                                       if (bytes == null) return;
-                                      final pix = store.previewPixelation(
-                                        bytes,
-                                        preset: preset,
-                                      );
-                                      setModalState(() {
-                                        pickedRaw = bytes;
-                                        pixelPreview = pix;
-                                      });
+                                      setModalState(() => pickedRaw = bytes);
                                     },
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    'Converts locally on-device (no upload)',
+                                    'Displayed as-is • saved privately on phone',
                                     style: FriendexText.caption(),
                                   ),
                                 ],
@@ -586,7 +585,6 @@ class _PeopleListScreenState extends State<PeopleListScreen> {
                               favoriteCake: cakeCtrl.text,
                               bio: bioCtrl.text,
                               rawPhotoBytes: pickedRaw,
-                              palettePreset: preset,
                             );
                             if (ctx.mounted) {
                               Navigator.of(ctx).pop();
@@ -698,12 +696,14 @@ class _PersonListRow extends StatelessWidget {
     required this.meetups,
     required this.streak,
     required this.onTap,
+    required this.onRemove,
   });
 
   final Person person;
   final int meetups;
   final int streak;
   final VoidCallback onTap;
+  final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -775,6 +775,17 @@ class _PersonListRow extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(width: 8),
+              WoodPlankButton(
+                label: 'DEL',
+                tone: WoodTone.crimson,
+                width: 44,
+                height: 40,
+                padding: EdgeInsets.zero,
+                textStyle: FriendexText.badge(color: FriendexColors.textInverse),
+                semanticLabel: 'Remove ${person.name}',
+                onPressed: onRemove,
               ),
             ],
           ),

@@ -5,6 +5,7 @@ import '../../../domain/models/moment.dart';
 import '../../../domain/models/person.dart';
 import '../../core/state/friendex_store.dart';
 import '../../core/theme/friendex_theme.dart';
+import '../../core/widgets/photo_viewer_dialog.dart';
 import '../../core/widgets/pixel_art.dart';
 import '../../core/widgets/pixel_avatar.dart';
 import '../../core/widgets/pixel_wood_frame.dart';
@@ -135,7 +136,24 @@ class HomeScreen extends StatelessWidget {
             _BirthdayReminderCard(
               person: person,
               onTapPerson: () => onOpenPerson(person.id),
-              onExportIcs: () => store.exportBirthdayIcs(person),
+              onExportIcs: () {
+                final bday = person.birthday;
+                if (bday == null) return;
+                final year = person.nextBirthdayYear() ?? DateTime.now().year;
+                final eventDt = DateTime(year, bday.month, bday.day, 9, 0);
+                showCustomCalendarReminderModal(
+                  context,
+                  uid: 'friendex-bday-${person.id}',
+                  title: "${person.name}'s Birthday",
+                  description: person.favoriteCake.isNotEmpty
+                      ? 'Favorite cake: ${person.favoriteCake}'
+                      : 'Remembered via Friendex',
+                  initialEventDateTime: eventDt,
+                  initialReminderDateTime:
+                      eventDt.subtract(const Duration(days: 1)),
+                  repeatYearly: true,
+                );
+              },
               onMarkDone: () => store.markBirthdayDone(person.id),
             ),
             const SizedBox(height: 10),
@@ -153,7 +171,29 @@ class HomeScreen extends StatelessWidget {
                 }
               },
               onToggleDone: () => store.togglePlanDone(plan.id),
-              onExportIcs: () => store.exportPlanIcs(plan),
+              onExportIcs: () {
+                final group = store.groupById(plan.groupId);
+                final person = store.personById(plan.personId);
+                final who = group != null
+                    ? ' (${group.name})'
+                    : (person != null ? ' (${person.name})' : '');
+                final eventDt = DateTime(
+                  plan.dueDate.year,
+                  plan.dueDate.month,
+                  plan.dueDate.day,
+                  9,
+                  0,
+                );
+                showCustomCalendarReminderModal(
+                  context,
+                  uid: 'friendex-plan-${plan.id}',
+                  title: '${plan.title}$who',
+                  description: 'Plan created in Friendex (100% local).',
+                  initialEventDateTime: eventDt,
+                  initialReminderDateTime:
+                      eventDt.subtract(const Duration(days: 1)),
+                );
+              },
               onDelete: () => confirmDeletePlan(
                 context,
                 plan: plan,
@@ -818,12 +858,27 @@ class _HomeMemoryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (hasThumb) ...[
-            MomentPhotoThumb(
-              photoId:
-                  moment.photoIds.isNotEmpty ? moment.photoIds.first : null,
-              sampleKey: moment.samplePhotoKey,
-              width: 64,
-              height: 64,
+            MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: () => showMomentPhotoViewer(
+                  context,
+                  photoIds: moment.photoIds,
+                  sampleKey: moment.samplePhotoKey,
+                  caption: moment.note,
+                  subtitle: [
+                    _relativeLabel(moment.timestamp),
+                    if (moment.location.isNotEmpty) '@ ${moment.location}',
+                  ].join('  •  '),
+                ),
+                child: MomentPhotoThumb(
+                  photoId:
+                      moment.photoIds.isNotEmpty ? moment.photoIds.first : null,
+                  sampleKey: moment.samplePhotoKey,
+                  width: 64,
+                  height: 64,
+                ),
+              ),
             ),
             const SizedBox(width: 12),
           ],

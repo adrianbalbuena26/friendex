@@ -3,8 +3,57 @@ import '../../domain/models/moment.dart';
 import '../../domain/models/person.dart';
 
 /// Generates RFC 5545 `.ics` calendar events locally so iPhone & Android users
-/// get native calendar alerts without any backend server or cloud push service.
+/// get native calendar pop-up alerts at their chosen custom date and time
+/// without any backend server or cloud push service.
 class IcsService {
+  /// Builds a timed RFC 5545 `.ics` event with a custom reminder date & time.
+  String buildCustomTimedEvent({
+    required String uid,
+    required String title,
+    required String description,
+    required DateTime eventDateTime,
+    required DateTime reminderDateTime,
+    bool repeatYearly = false,
+  }) {
+    final start = eventDateTime;
+    final end = start.add(const Duration(hours: 1));
+    final diffMinutes = start.difference(reminderDateTime).inMinutes;
+
+    // If reminder is before the event, use an exact relative trigger;
+    // otherwise fire at event start (or exact UTC date-time trigger).
+    final String triggerLine;
+    if (diffMinutes > 0) {
+      triggerLine = 'TRIGGER:-PT${diffMinutes}M';
+    } else if (diffMinutes == 0) {
+      triggerLine = 'TRIGGER:PT0S';
+    } else {
+      triggerLine = 'TRIGGER;VALUE=DATE-TIME:${_utcStamp(reminderDateTime)}';
+    }
+
+    return [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Friendex//Local PWA//EN',
+      'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT',
+      'UID:$uid@local',
+      'DTSTAMP:${_utcStamp(DateTime.now())}',
+      'DTSTART:${_localDateTime(start)}',
+      'DTEND:${_localDateTime(end)}',
+      if (repeatYearly) 'RRULE:FREQ=YEARLY',
+      'SUMMARY:${_escape(title)}',
+      'DESCRIPTION:${_escape(description)}',
+      'BEGIN:VALARM',
+      triggerLine,
+      'ACTION:DISPLAY',
+      'DESCRIPTION:${_escape(title)}',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR',
+      '',
+    ].join('\r\n');
+  }
+
   String buildBirthdayEvent(Person person) {
     final bday = person.birthday;
     if (bday == null) return '';
@@ -95,6 +144,12 @@ class IcsService {
       '${d.year.toString().padLeft(4, '0')}'
       '${d.month.toString().padLeft(2, '0')}'
       '${d.day.toString().padLeft(2, '0')}';
+
+  String _localDateTime(DateTime d) =>
+      '${_dateOnly(d)}T'
+      '${d.hour.toString().padLeft(2, '0')}'
+      '${d.minute.toString().padLeft(2, '0')}'
+      '${d.second.toString().padLeft(2, '0')}';
 
   String _utcStamp(DateTime d) {
     final u = d.toUtc();

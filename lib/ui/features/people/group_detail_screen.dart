@@ -6,6 +6,7 @@ import '../../../domain/models/person.dart';
 import '../../core/state/friendex_store.dart';
 import '../../core/theme/friendex_theme.dart';
 import '../../core/widgets/bottom_nav_dock.dart';
+import '../../core/widgets/photo_viewer_dialog.dart';
 import '../../core/widgets/pixel_art.dart';
 import '../../core/widgets/pixel_avatar.dart';
 import '../../core/widgets/pixel_wood_frame.dart';
@@ -41,7 +42,7 @@ class GroupDetailScreen extends StatelessWidget {
     if (group == null) {
       return SkyScaffold(
         header: PokedexHeader.modal(
-          title: 'FRIEND CIRCLE',
+          title: 'CIRCLE OF FRIENDS',
           subtitle: 'Group removed',
           onBackPressed: () => Navigator.of(context).pop(),
         ),
@@ -65,7 +66,7 @@ class GroupDetailScreen extends StatelessWidget {
     return SkyScaffold(
       header: PokedexHeader.modal(
         title: group.name.toUpperCase(),
-        subtitle: '${members.length} MEMBERS  •  FRIEND CIRCLE',
+        subtitle: '${members.length} MEMBERS  •  CIRCLE OF FRIENDS',
         onBackPressed: () => Navigator.of(context).pop(),
         rightActionLabel: 'EDIT',
         onRightActionPressed: () =>
@@ -96,7 +97,7 @@ class GroupDetailScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'FRIEND CIRCLE',
+                        'CIRCLE OF FRIENDS',
                         style: FriendexText.badge(
                           color: FriendexColors.textInverse,
                         ),
@@ -251,7 +252,24 @@ class GroupDetailScreen extends StatelessWidget {
               _GroupPlanCard(
                 plan: plan,
                 onToggleDone: () => store.togglePlanDone(plan.id),
-                onExportIcs: () => store.exportPlanIcs(plan),
+                onExportIcs: () {
+                  final eventDt = DateTime(
+                    plan.dueDate.year,
+                    plan.dueDate.month,
+                    plan.dueDate.day,
+                    9,
+                    0,
+                  );
+                  showCustomCalendarReminderModal(
+                    context,
+                    uid: 'friendex-plan-${plan.id}',
+                    title: '${plan.title} (${group.name})',
+                    description: 'Group plan created in Friendex.',
+                    initialEventDateTime: eventDt,
+                    initialReminderDateTime:
+                        eventDt.subtract(const Duration(days: 1)),
+                  );
+                },
                 onDelete: () => confirmDeletePlan(
                   context,
                   plan: plan,
@@ -513,11 +531,24 @@ class _GroupMomentCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (hasPhoto) ...[
-            MomentPhotoThumb(
-              photoId: moment.photoIds.isNotEmpty ? moment.photoIds.first : null,
-              sampleKey: moment.samplePhotoKey,
-              width: 56,
-              height: 56,
+            MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: () => showMomentPhotoViewer(
+                  context,
+                  photoIds: moment.photoIds,
+                  sampleKey: moment.samplePhotoKey,
+                  caption: moment.note,
+                  subtitle: shortPlanDate(moment.timestamp),
+                ),
+                child: MomentPhotoThumb(
+                  photoId:
+                      moment.photoIds.isNotEmpty ? moment.photoIds.first : null,
+                  sampleKey: moment.samplePhotoKey,
+                  width: 56,
+                  height: 56,
+                ),
+              ),
             ),
             const SizedBox(width: 10),
           ],
@@ -625,8 +656,8 @@ Future<FriendGroup?> showCreateOrEditGroupModal(
                   children: [
                     Text(
                       existing == null
-                          ? 'NEW FRIEND CIRCLE'
-                          : 'EDIT FRIEND CIRCLE',
+                          ? 'NEW CIRCLE OF FRIENDS'
+                          : 'EDIT CIRCLE OF FRIENDS',
                       style: FriendexText.headingCard(),
                     ),
                     WoodPlankButton(

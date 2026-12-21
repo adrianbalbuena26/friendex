@@ -11,6 +11,7 @@ import 'ui/features/home/home_screen.dart';
 import 'ui/features/people/group_detail_screen.dart';
 import 'ui/features/people/people_list_screen.dart';
 import 'ui/features/people/person_detail_screen.dart';
+import 'ui/features/personal/personal_screen.dart';
 import 'ui/features/recap/month_recap_screen.dart';
 import 'ui/features/timeline/timeline_screen.dart';
 
@@ -169,6 +170,7 @@ class _FriendexShellState extends State<_FriendexShell> {
             onOpenMonthRecap: _openMonthRecap,
             onOpenQuickCapture: () => _openQuickCapture(),
           ),
+          const PersonalScreen(),
         ],
       ),
     );

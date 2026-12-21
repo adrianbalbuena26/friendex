@@ -5,6 +5,7 @@ import '../../domain/models/friend_group.dart';
 import '../../domain/models/moment.dart';
 import '../../domain/models/month_recap.dart';
 import '../../domain/models/person.dart';
+import '../../domain/models/personal_models.dart';
 import '../services/ics_service.dart';
 import '../services/local_db_service.dart';
 import '../services/pixelator_service.dart';
@@ -17,6 +18,10 @@ class FriendexSnapshot {
     required this.moments,
     required this.followUps,
     this.groups = const [],
+    this.personalPlans = const [],
+    this.buyItems = const [],
+    this.socialQrs = const [],
+    this.utangList = const [],
     required this.mediaCache,
   });
 
@@ -24,6 +29,10 @@ class FriendexSnapshot {
   final List<Moment> moments;
   final List<FollowUpReminder> followUps;
   final List<FriendGroup> groups;
+  final List<PersonalPlan> personalPlans;
+  final List<BuyItem> buyItems;
+  final List<SocialQrCard> socialQrs;
+  final List<UtangEntry> utangList;
   final Map<String, Uint8List> mediaCache;
 }
 
@@ -44,6 +53,10 @@ class FriendexRepository {
   static const _momentsKey = 'moments_v1';
   static const _followUpsKey = 'follow_ups_v1';
   static const _groupsKey = 'groups_v1';
+  static const _personalPlansKey = 'personal_plans_v1';
+  static const _buyItemsKey = 'buy_items_v1';
+  static const _socialQrsKey = 'social_qrs_v1';
+  static const _utangListKey = 'utang_list_v1';
 
   final LocalDbService db;
   final PixelatorService pixelator;
@@ -73,6 +86,10 @@ class FriendexRepository {
     final rawMoments = await db.readStateJson(_momentsKey);
     final rawFollowUps = await db.readStateJson(_followUpsKey);
     final rawGroups = await db.readStateJson(_groupsKey);
+    final rawPersonalPlans = await db.readStateJson(_personalPlansKey);
+    final rawBuyItems = await db.readStateJson(_buyItemsKey);
+    final rawSocialQrs = await db.readStateJson(_socialQrsKey);
+    final rawUtangList = await db.readStateJson(_utangListKey);
 
     final people = (jsonDecode(rawPeople) as List<dynamic>)
         .map((e) => Person.fromJson(Map<String, dynamic>.from(e as Map)))
@@ -94,6 +111,29 @@ class FriendexRepository {
                 FriendGroup.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList()
         : <FriendGroup>[];
+    final personalPlans = rawPersonalPlans != null
+        ? (jsonDecode(rawPersonalPlans) as List<dynamic>)
+            .map((e) =>
+                PersonalPlan.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList()
+        : <PersonalPlan>[];
+    final buyItems = rawBuyItems != null
+        ? (jsonDecode(rawBuyItems) as List<dynamic>)
+            .map((e) => BuyItem.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList()
+        : <BuyItem>[];
+    final socialQrs = rawSocialQrs != null
+        ? (jsonDecode(rawSocialQrs) as List<dynamic>)
+            .map((e) =>
+                SocialQrCard.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList()
+        : <SocialQrCard>[];
+    final utangList = rawUtangList != null
+        ? (jsonDecode(rawUtangList) as List<dynamic>)
+            .map((e) =>
+                UtangEntry.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList()
+        : <UtangEntry>[];
     final media = await db.readAllMedia();
 
     return FriendexSnapshot(
@@ -101,6 +141,10 @@ class FriendexRepository {
       moments: moments,
       followUps: followUps,
       groups: groups,
+      personalPlans: personalPlans,
+      buyItems: buyItems,
+      socialQrs: socialQrs,
+      utangList: utangList,
       mediaCache: media,
     );
   }
@@ -110,6 +154,10 @@ class FriendexRepository {
     required List<Moment> moments,
     required List<FollowUpReminder> followUps,
     List<FriendGroup> groups = const [],
+    List<PersonalPlan> personalPlans = const [],
+    List<BuyItem> buyItems = const [],
+    List<SocialQrCard> socialQrs = const [],
+    List<UtangEntry> utangList = const [],
   }) async {
     await db.writeStateJson(
       _peopleKey,
@@ -127,6 +175,22 @@ class FriendexRepository {
       _groupsKey,
       jsonEncode(groups.map((g) => g.toJson()).toList()),
     );
+    await db.writeStateJson(
+      _personalPlansKey,
+      jsonEncode(personalPlans.map((p) => p.toJson()).toList()),
+    );
+    await db.writeStateJson(
+      _buyItemsKey,
+      jsonEncode(buyItems.map((b) => b.toJson()).toList()),
+    );
+    await db.writeStateJson(
+      _socialQrsKey,
+      jsonEncode(socialQrs.map((q) => q.toJson()).toList()),
+    );
+    await db.writeStateJson(
+      _utangListKey,
+      jsonEncode(utangList.map((u) => u.toJson()).toList()),
+    );
   }
 
   Future<String> saveCompressedPhoto(Uint8List rawBytes) async {
@@ -136,20 +200,23 @@ class FriendexRepository {
     return id;
   }
 
-  Future<({String id, Uint8List bytes})?> savePixelatedAvatar(
-    Uint8List rawBytes, {
-    int gridSize = 16,
-    PixelPalettePreset preset = PixelPalettePreset.pokedexWarm,
-  }) async {
-    final pix = pixelator.pixelatePhoto(
-      rawBytes,
-      gridSize: gridSize,
-      preset: preset,
-    );
-    if (pix == null) return null;
-    final id = 'avatar_${DateTime.now().microsecondsSinceEpoch}.png';
-    await db.saveMediaBytes(id, pix);
-    return (id: id, bytes: pix);
+  /// Saves a person's uploaded/taken photo as-is (square-cropped, no pixelation).
+  Future<({String id, Uint8List bytes})> saveRawAvatarPhoto(
+    Uint8List rawBytes,
+  ) async {
+    final prepared = pixelator.prepareRawSquareAvatar(rawBytes) ?? rawBytes;
+    final id = 'avatar_${DateTime.now().microsecondsSinceEpoch}.jpg';
+    await db.saveMediaBytes(id, prepared);
+    return (id: id, bytes: prepared);
+  }
+
+  /// Saves a social QR image losslessly so phone cameras can scan it crisply.
+  Future<({String id, Uint8List bytes})> saveRawQrImage(
+    Uint8List rawBytes,
+  ) async {
+    final id = 'qr_${DateTime.now().microsecondsSinceEpoch}.png';
+    await db.saveMediaBytes(id, rawBytes);
+    return (id: id, bytes: rawBytes);
   }
 
   /// Total in-person meetups logged for a person.
@@ -328,6 +395,10 @@ class FriendexRepository {
         moments: snapshot.moments,
         followUps: snapshot.followUps,
         groups: snapshot.groups,
+        personalPlans: snapshot.personalPlans,
+        buyItems: snapshot.buyItems,
+        socialQrs: snapshot.socialQrs,
+        utangList: snapshot.utangList,
         media: snapshot.mediaCache,
       ),
     );
@@ -355,13 +426,45 @@ class FriendexRepository {
       moments: bundle.moments,
       followUps: bundle.followUps,
       groups: bundle.groups,
+      personalPlans: bundle.personalPlans,
+      buyItems: bundle.buyItems,
+      socialQrs: bundle.socialQrs,
+      utangList: bundle.utangList,
     );
     return FriendexSnapshot(
       people: bundle.people,
       moments: bundle.moments,
       followUps: bundle.followUps,
       groups: bundle.groups,
+      personalPlans: bundle.personalPlans,
+      buyItems: bundle.buyItems,
+      socialQrs: bundle.socialQrs,
+      utangList: bundle.utangList,
       mediaCache: bundle.media,
+    );
+  }
+
+  Future<void> exportCustomCalendarIcs({
+    required String uid,
+    required String title,
+    required String description,
+    required DateTime eventDateTime,
+    required DateTime reminderDateTime,
+    bool repeatYearly = false,
+  }) async {
+    final content = ics.buildCustomTimedEvent(
+      uid: uid,
+      title: title,
+      description: description,
+      eventDateTime: eventDateTime,
+      reminderDateTime: reminderDateTime,
+      repeatYearly: repeatYearly,
+    );
+    final slug = title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-');
+    await webIo.downloadTextFile(
+      content: content,
+      fileName: 'friendex-$slug.ics',
+      mimeType: 'text/calendar;charset=utf-8',
     );
   }
 

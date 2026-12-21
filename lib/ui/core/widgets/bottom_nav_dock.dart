@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import '../theme/friendex_theme.dart';
 import 'pixel_art.dart';
 
-enum FriendexTab { home, people, timeline }
+enum FriendexTab { home, people, timeline, personal }
 
-/// Flat 2D 3-tab retro pixel bottom navigation bar (48px+ touch targets, zero shadows).
+/// Flat 2D 4-tab retro pixel bottom navigation bar (48px+ touch targets, zero shadows).
 class BottomNavDock extends StatelessWidget {
   const BottomNavDock({
     super.key,
@@ -27,7 +27,7 @@ class BottomNavDock extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
           child: Row(
             children: [
               _NavItem(
@@ -36,19 +36,26 @@ class BottomNavDock extends StatelessWidget {
                 isActive: activeTab == FriendexTab.home,
                 onTap: () => onTabSelected(FriendexTab.home),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               _NavItem(
-                label: 'PEOPLE',
+                label: 'FRIENDS',
                 icon: PixelSprites.navPeople,
                 isActive: activeTab == FriendexTab.people,
                 onTap: () => onTabSelected(FriendexTab.people),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               _NavItem(
                 label: 'TIMELINE',
                 icon: PixelSprites.navTimeline,
                 isActive: activeTab == FriendexTab.timeline,
                 onTap: () => onTabSelected(FriendexTab.timeline),
+              ),
+              const SizedBox(width: 6),
+              _NavItem(
+                label: 'PERSONAL',
+                icon: PixelSprites.scroll,
+                isActive: activeTab == FriendexTab.personal,
+                onTap: () => onTabSelected(FriendexTab.personal),
               ),
             ],
           ),
@@ -104,6 +111,8 @@ class _NavItem extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: FriendexText.badge(
                       color: isActive
                           ? FriendexColors.textCrimson

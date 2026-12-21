@@ -2,11 +2,11 @@ import 'dart:typed_data';
 import 'package:flutter/widgets.dart';
 
 import '../../../data/repositories/friendex_repository.dart';
-import '../../../data/services/pixelator_service.dart';
 import '../../../domain/models/friend_group.dart';
 import '../../../domain/models/moment.dart';
 import '../../../domain/models/month_recap.dart';
 import '../../../domain/models/person.dart';
+import '../../../domain/models/personal_models.dart';
 
 class FriendexStore extends ChangeNotifier {
   FriendexStore({FriendexRepository? repository})
@@ -30,6 +30,18 @@ class FriendexStore extends ChangeNotifier {
   List<FriendGroup> _groups = const [];
   List<FriendGroup> get groups => List.unmodifiable(_groups);
 
+  List<PersonalPlan> _personalPlans = const [];
+  List<PersonalPlan> get personalPlans => List.unmodifiable(_personalPlans);
+
+  List<BuyItem> _buyItems = const [];
+  List<BuyItem> get buyItems => List.unmodifiable(_buyItems);
+
+  List<SocialQrCard> _socialQrs = const [];
+  List<SocialQrCard> get socialQrs => List.unmodifiable(_socialQrs);
+
+  List<UtangEntry> _utangList = const [];
+  List<UtangEntry> get utangList => List.unmodifiable(_utangList);
+
   Map<String, Uint8List> _media = const {};
   Uint8List? mediaBytesFor(String? id) => id == null ? null : _media[id];
 
@@ -42,6 +54,10 @@ class FriendexStore extends ChangeNotifier {
     _moments = snap.moments;
     _plans = snap.followUps;
     _groups = snap.groups;
+    _personalPlans = snap.personalPlans;
+    _buyItems = snap.buyItems;
+    _socialQrs = snap.socialQrs;
+    _utangList = snap.utangList;
     _media = Map<String, Uint8List>.from(snap.mediaCache);
     _isReady = true;
     notifyListeners();
@@ -183,8 +199,6 @@ class FriendexStore extends ChangeNotifier {
     bool isFavorite = false,
     bool isStub = false,
     Uint8List? rawPhotoBytes,
-    PixelPalettePreset palettePreset = PixelPalettePreset.pokedexWarm,
-    int pixelGridSize = 16,
   }) async {
     final nextDex = _people.isEmpty
         ? 1
@@ -192,15 +206,9 @@ class FriendexStore extends ChangeNotifier {
     const tones = ['emerald', 'cobalt', 'amber', 'plum', 'crimson'];
     String? avatarId;
     if (rawPhotoBytes != null) {
-      final saved = await _repo.savePixelatedAvatar(
-        rawPhotoBytes,
-        gridSize: pixelGridSize,
-        preset: palettePreset,
-      );
-      if (saved != null) {
-        avatarId = saved.id;
-        _media = {..._media, saved.id: saved.bytes};
-      }
+      final saved = await _repo.saveRawAvatarPhoto(rawPhotoBytes);
+      avatarId = saved.id;
+      _media = {..._media, saved.id: saved.bytes};
     }
 
     final person = Person(
@@ -237,13 +245,43 @@ class FriendexStore extends ChangeNotifier {
     await _persist('UPDATED ${updated.name.toUpperCase()}');
   }
 
+  Future<void> deletePerson(String personId) async {
+    _people = _people.where((p) => p.id != personId).toList();
+    _groups = _groups
+        .map((g) => g.copyWith(
+              memberIds: g.memberIds.where((id) => id != personId).toList(),
+            ))
+        .toList();
+    _plans = _plans
+        .where((p) => !(p.personId == personId && p.groupId == null))
+        .toList();
+    _moments = _moments
+        .map((m) => m.copyWith(
+              personIds: m.personIds.where((id) => id != personId).toList(),
+            ))
+        .toList();
+    await _persist('FRIEND REMOVED');
+  }
+
   Future<void> toggleFavorite(String personId) async {
     final target = personById(personId);
     if (target == null) return;
     await updatePerson(target.copyWith(isFavorite: !target.isFavorite));
   }
 
-  // --- Friend Circles / Groups ---
+  /// Saves an uploaded/taken photo as-is (square cropped, no pixelation).
+  Future<void> savePersonPhoto({
+    required String personId,
+    required Uint8List rawImageBytes,
+  }) async {
+    final target = personById(personId);
+    if (target == null) return;
+    final saved = await _repo.saveRawAvatarPhoto(rawImageBytes);
+    _media = {..._media, saved.id: saved.bytes};
+    await updatePerson(target.copyWith(pixelAvatarId: saved.id));
+  }
+
+  // --- Circle of Friends / Groups ---
 
   Future<FriendGroup> createGroup({
     required String name,
@@ -258,7 +296,7 @@ class FriendexStore extends ChangeNotifier {
       createdAt: DateTime.now(),
     );
     _groups = [..._groups, group];
-    await _persist('CREATED GROUP: ${group.name.toUpperCase()}');
+    await _persist('CREATED CIRCLE: ${group.name.toUpperCase()}');
     return group;
   }
 
@@ -271,53 +309,22 @@ class FriendexStore extends ChangeNotifier {
               )
             : g)
         .toList();
-    await _persist('UPDATED GROUP: ${updated.name.toUpperCase()}');
+    await _persist('UPDATED CIRCLE: ${updated.name.toUpperCase()}');
   }
 
   Future<void> deleteGroup(String groupId) async {
     _groups = _groups.where((g) => g.id != groupId).toList();
-    // Remove plans tied exclusively to this group, while keeping memories intact
     _plans = _plans.where((p) => p.groupId != groupId).toList();
     _moments = _moments
         .map((m) => m.groupId == groupId ? m.copyWith(clearGroupId: true) : m)
         .toList();
-    await _persist('GROUP DELETED');
-  }
-
-  Future<void> pixelateAndSaveAvatar({
-    required String personId,
-    required Uint8List rawImageBytes,
-    int gridSize = 16,
-    PixelPalettePreset preset = PixelPalettePreset.pokedexWarm,
-  }) async {
-    final target = personById(personId);
-    if (target == null) return;
-    final saved = await _repo.savePixelatedAvatar(
-      rawImageBytes,
-      gridSize: gridSize,
-      preset: preset,
-    );
-    if (saved == null) return;
-    _media = {..._media, saved.id: saved.bytes};
-    await updatePerson(target.copyWith(pixelAvatarId: saved.id));
+    await _persist('CIRCLE DELETED');
   }
 
   Future<Uint8List?> pickImageFromDevice() => _repo.webIo.pickImageBytes();
 
-  Uint8List? previewPixelation(
-    Uint8List rawBytes, {
-    int gridSize = 16,
-    PixelPalettePreset preset = PixelPalettePreset.pokedexWarm,
-  }) {
-    return _repo.pixelator.pixelatePhoto(
-      rawBytes,
-      gridSize: gridSize,
-      preset: preset,
-    );
-  }
-
-  /// Saves a moment (for people and/or a friend group), compresses up to 4 photos,
-  /// optionally attaches a plan, and persists locally to IndexedDB.
+  /// Saves a moment (for people and/or a circle of friends), compresses up to 4
+  /// photos, optionally attaches a plan, and persists locally to IndexedDB.
   Future<Moment> saveMoment({
     required List<String> existingPersonIds,
     required List<String> newStubNames,
@@ -395,7 +402,7 @@ class FriendexStore extends ChangeNotifier {
     );
 
     _moments = [moment, ..._moments];
-    await _persist('SAVED TO FRIENDEX & TIMELINE');
+    await _persist('SAVED TO FRIENDEX & MEMORY LOG');
     return moment;
   }
 
@@ -428,6 +435,163 @@ class FriendexStore extends ChangeNotifier {
     await _persist('PLAN DELETED');
   }
 
+  // --- Personal Page: Personal Plans, What to Buy, Social QRs, Utang List ---
+
+  Future<PersonalPlan> addPersonalPlan({
+    required String title,
+    String notes = '',
+    required DateTime dueDateTime,
+  }) async {
+    final plan = PersonalPlan(
+      id: 'pp_${DateTime.now().microsecondsSinceEpoch}',
+      title: title.trim(),
+      notes: notes.trim(),
+      dueDateTime: dueDateTime,
+      createdAt: DateTime.now(),
+    );
+    _personalPlans = [..._personalPlans, plan]
+      ..sort((a, b) => a.dueDateTime.compareTo(b.dueDateTime));
+    await _persist('PERSONAL PLAN SAVED');
+    return plan;
+  }
+
+  Future<void> togglePersonalPlanDone(String id) async {
+    _personalPlans = _personalPlans
+        .map((p) => p.id == id ? p.copyWith(isDone: !p.isDone) : p)
+        .toList();
+    await _persist('PERSONAL PLAN UPDATED');
+  }
+
+  Future<void> deletePersonalPlan(String id) async {
+    _personalPlans = _personalPlans.where((p) => p.id != id).toList();
+    await _persist('PERSONAL PLAN DELETED');
+  }
+
+  Future<BuyItem> addBuyItem({
+    required String name,
+    String note = '',
+    double? estimatedPrice,
+    DateTime? reminderDateTime,
+  }) async {
+    final item = BuyItem(
+      id: 'buy_${DateTime.now().microsecondsSinceEpoch}',
+      name: name.trim(),
+      note: note.trim(),
+      estimatedPrice: estimatedPrice,
+      reminderDateTime: reminderDateTime,
+      createdAt: DateTime.now(),
+    );
+    _buyItems = [item, ..._buyItems];
+    await _persist('ADDED TO BUY LIST');
+    return item;
+  }
+
+  Future<void> toggleBuyItemBought(String id) async {
+    _buyItems = _buyItems
+        .map((b) => b.id == id ? b.copyWith(isBought: !b.isBought) : b)
+        .toList();
+    await _persist('BUY LIST UPDATED');
+  }
+
+  Future<void> deleteBuyItem(String id) async {
+    _buyItems = _buyItems.where((b) => b.id != id).toList();
+    await _persist('BUY ITEM REMOVED');
+  }
+
+  Future<SocialQrCard> addSocialQr({
+    required String platform,
+    String handle = '',
+    required Uint8List qrImageBytes,
+    String toneKey = 'cobalt',
+  }) async {
+    final saved = await _repo.saveRawQrImage(qrImageBytes);
+    _media = {..._media, saved.id: saved.bytes};
+    final card = SocialQrCard(
+      id: 'qr_${DateTime.now().microsecondsSinceEpoch}',
+      platform: platform.trim(),
+      handle: handle.trim(),
+      imageId: saved.id,
+      toneKey: toneKey,
+      createdAt: DateTime.now(),
+    );
+    _socialQrs = [..._socialQrs, card];
+    await _persist('SAVED ${card.platform.toUpperCase()} QR');
+    return card;
+  }
+
+  Future<void> deleteSocialQr(String id) async {
+    _socialQrs = _socialQrs.where((q) => q.id != id).toList();
+    await _persist('QR CODE REMOVED');
+  }
+
+  double get totalIOwe => _utangList
+      .where((u) => !u.isPaid && u.iOweThem)
+      .fold(0.0, (sum, u) => sum + u.amount);
+
+  double get totalOwedToMe => _utangList
+      .where((u) => !u.isPaid && !u.iOweThem)
+      .fold(0.0, (sum, u) => sum + u.amount);
+
+  Future<UtangEntry> addUtang({
+    required String personName,
+    String? personId,
+    required double amount,
+    required bool iOweThem,
+    String note = '',
+  }) async {
+    final entry = UtangEntry(
+      id: 'u_${DateTime.now().microsecondsSinceEpoch}',
+      personName: personName.trim(),
+      personId: personId,
+      amount: amount,
+      iOweThem: iOweThem,
+      note: note.trim(),
+      createdAt: DateTime.now(),
+    );
+    _utangList = [entry, ..._utangList];
+    await _persist('SAVED TO UTANG LIST');
+    return entry;
+  }
+
+  Future<void> toggleUtangPaid(String id) async {
+    _utangList = _utangList.map((u) {
+      if (u.id != id) return u;
+      final nextPaid = !u.isPaid;
+      return u.copyWith(
+        isPaid: nextPaid,
+        paidAt: nextPaid ? DateTime.now() : null,
+        clearPaidAt: !nextPaid,
+      );
+    }).toList();
+    await _persist('UTANG STATUS UPDATED');
+  }
+
+  Future<void> deleteUtang(String id) async {
+    _utangList = _utangList.where((u) => u.id != id).toList();
+    await _persist('UTANG ENTRY REMOVED');
+  }
+
+  // --- Calendar & Backup Exports ---
+
+  Future<void> exportCustomCalendarEvent({
+    required String uid,
+    required String title,
+    required String description,
+    required DateTime eventDateTime,
+    required DateTime reminderDateTime,
+    bool repeatYearly = false,
+  }) async {
+    await _repo.exportCustomCalendarIcs(
+      uid: uid,
+      title: title,
+      description: description,
+      eventDateTime: eventDateTime,
+      reminderDateTime: reminderDateTime,
+      repeatYearly: repeatYearly,
+    );
+    _setStatus('SAVED TO CALENDAR (.ICS)');
+  }
+
   Future<void> exportBirthdayIcs(Person person) async {
     await _repo.exportBirthdayIcs(person);
     _setStatus('EXPORTED BIRTHDAY .ICS');
@@ -449,6 +613,10 @@ class FriendexStore extends ChangeNotifier {
         moments: _moments,
         followUps: _plans,
         groups: _groups,
+        personalPlans: _personalPlans,
+        buyItems: _buyItems,
+        socialQrs: _socialQrs,
+        utangList: _utangList,
         mediaCache: _media,
       ),
     );
@@ -462,6 +630,10 @@ class FriendexStore extends ChangeNotifier {
     _moments = restored.moments;
     _plans = restored.followUps;
     _groups = restored.groups;
+    _personalPlans = restored.personalPlans;
+    _buyItems = restored.buyItems;
+    _socialQrs = restored.socialQrs;
+    _utangList = restored.utangList;
     _media = Map<String, Uint8List>.from(restored.mediaCache);
     _setStatus('RESTORED ${_people.length} ENTRIES FROM .ZIP');
     return true;
@@ -473,6 +645,10 @@ class FriendexStore extends ChangeNotifier {
       moments: _moments,
       followUps: _plans,
       groups: _groups,
+      personalPlans: _personalPlans,
+      buyItems: _buyItems,
+      socialQrs: _socialQrs,
+      utangList: _utangList,
     );
     _setStatus(statusMessage);
   }

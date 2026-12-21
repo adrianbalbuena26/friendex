@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/models/moment.dart';
 import '../../core/state/friendex_store.dart';
 import '../../core/theme/friendex_theme.dart';
+import '../../core/widgets/photo_viewer_dialog.dart';
 import '../../core/widgets/pixel_avatar.dart';
 import '../../core/widgets/pixel_wood_frame.dart';
 import '../../core/widgets/pixel_art.dart';
@@ -154,11 +155,11 @@ class _TimelineScreenState extends State<TimelineScreen> {
         ),
         const SizedBox(height: 20),
 
-        // 2. Living Spine Catch-Ups
+        // 2. Memory Log Catch-Ups
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const WoodSignboard(title: 'LIVING SPINE'),
+            const WoodSignboard(title: 'MEMORY LOG'),
             if (_selectedDay != null)
               SkyPill(
                 label: 'SHOW ALL',
@@ -187,12 +188,12 @@ class _TimelineScreenState extends State<TimelineScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'YOUR TIMELINE IS READY',
+                            'YOUR MEMORY LOG IS READY',
                             style: FriendexText.sectionTag(),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Every catch-up, photo, and note you log will build your living spine right here.',
+                            'Every catch-up, photo, and note you log will appear right here.',
                             style: FriendexText.bodySecondary(
                               color: FriendexColors.textSecondary,
                             ),
@@ -398,87 +399,119 @@ class _LivingSpineRow extends StatelessWidget {
                         ? FriendexColors.cavity
                         : FriendexColors.cardWarm,
                     padding: const EdgeInsets.all(10),
-                    child: Row(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (hasThumb) ...[
-                          MomentPhotoThumb(
-                            photoId: moment.photoIds.isNotEmpty
-                                ? moment.photoIds.first
-                                : null,
-                            sampleKey: moment.samplePhotoKey,
-                            width: 58,
-                            height: 58,
-                          ),
-                          const SizedBox(width: 10),
-                        ],
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Wrap(
-                                spacing: 5,
-                                runSpacing: 4,
-                                children: [
-                                  if (group != null)
-                                    GestureDetector(
-                                      onTap: () => onOpenGroup(group.id),
-                                      child: TypePill(
-                                        label: group.name,
-                                        backgroundColor:
-                                            groupToneColor(group.toneKey),
-                                        textColor: FriendexColors.textInverse,
-                                      ),
-                                    ),
-                                  for (final pid in moment.personIds)
-                                    GestureDetector(
-                                      onTap: () => onOpenPerson(pid),
-                                      child: TypePill(
-                                        label: store
-                                                .personById(pid)
-                                                ?.name
-                                                .split(' ')
-                                                .first ??
-                                            'FRIEND',
-                                        backgroundColor:
-                                            FriendexColors.cardWarm,
-                                        textColor: FriendexColors.pixelInk,
-                                      ),
-                                    ),
-                                  TypePill(
-                                    label: moment.isInPerson
-                                        ? 'MET'
-                                        : 'NOTE ONLY',
-                                    backgroundColor: nodeColor,
-                                    textColor: moment.isInPerson
-                                        ? FriendexColors.textInverse
-                                        : FriendexColors.pixelInk,
-                                  ),
-                                ],
+                        Wrap(
+                          spacing: 5,
+                          runSpacing: 4,
+                          children: [
+                            if (group != null)
+                              GestureDetector(
+                                onTap: () => onOpenGroup(group.id),
+                                child: TypePill(
+                                  label: group.name,
+                                  backgroundColor:
+                                      groupToneColor(group.toneKey),
+                                  textColor: FriendexColors.textInverse,
+                                ),
                               ),
-                              if (moment.note.isNotEmpty) ...[
-                                const SizedBox(height: 6),
-                                Text(
-                                  moment.note,
-                                  style: FriendexText.bodySecondary(),
+                            for (final pid in moment.personIds)
+                              GestureDetector(
+                                onTap: () => onOpenPerson(pid),
+                                child: TypePill(
+                                  label: store
+                                          .personById(pid)
+                                          ?.name
+                                          .split(' ')
+                                          .first ??
+                                      'FRIEND',
+                                  backgroundColor: FriendexColors.cardWarm,
+                                  textColor: FriendexColors.pixelInk,
                                 ),
-                              ],
-                              if (moment.location.isNotEmpty ||
-                                  moment.photoIds.length > 1) ...[
-                                const SizedBox(height: 5),
-                                Text(
-                                  [
-                                    if (moment.location.isNotEmpty)
-                                      '@ ${moment.location}',
-                                    if (moment.photoIds.length > 1)
-                                      '+${moment.photoIds.length - 1} photos',
-                                  ].join('  •  '),
-                                  style: FriendexText.caption(),
+                              ),
+                            TypePill(
+                              label: moment.isInPerson ? 'MET' : 'NOTE ONLY',
+                              backgroundColor: nodeColor,
+                              textColor: moment.isInPerson
+                                  ? FriendexColors.textInverse
+                                  : FriendexColors.pixelInk,
+                            ),
+                          ],
+                        ),
+                        if (moment.note.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            moment.note,
+                            style: FriendexText.bodySecondary(),
+                          ),
+                        ],
+                        if (moment.location.isNotEmpty) ...[
+                          const SizedBox(height: 5),
+                          Text(
+                            '@ ${moment.location}',
+                            style: FriendexText.caption(),
+                          ),
+                        ],
+                        if (hasThumb) ...[
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              if (moment.photoIds.isNotEmpty)
+                                for (int idx = 0;
+                                    idx < moment.photoIds.length;
+                                    idx++)
+                                  MouseRegion(
+                                    cursor: SystemMouseCursors.click,
+                                    child: GestureDetector(
+                                      onTap: () => showMomentPhotoViewer(
+                                        context,
+                                        photoIds: moment.photoIds,
+                                        initialIndex: idx,
+                                        caption: moment.note,
+                                        subtitle: [
+                                          _spineDate(moment.timestamp),
+                                          if (moment.location.isNotEmpty)
+                                            '@ ${moment.location}',
+                                        ].join('  •  '),
+                                      ),
+                                      child: MomentPhotoThumb(
+                                        photoId: moment.photoIds[idx],
+                                        width: 68,
+                                        height: 68,
+                                      ),
+                                    ),
+                                  )
+                              else
+                                MouseRegion(
+                                  cursor: SystemMouseCursors.click,
+                                  child: GestureDetector(
+                                    onTap: () => showMomentPhotoViewer(
+                                      context,
+                                      photoIds: const [],
+                                      sampleKey: moment.samplePhotoKey,
+                                      caption: moment.note,
+                                      subtitle: _spineDate(moment.timestamp),
+                                    ),
+                                    child: MomentPhotoThumb(
+                                      sampleKey: moment.samplePhotoKey,
+                                      width: 68,
+                                      height: 68,
+                                    ),
+                                  ),
                                 ),
-                              ],
                             ],
                           ),
-                        ),
+                          const SizedBox(height: 4),
+                          Text(
+                            moment.photoIds.length > 1
+                                ? 'Tap any photo to expand (${moment.photoIds.length} photos)'
+                                : 'Tap photo to expand',
+                            style: FriendexText.caption(),
+                          ),
+                        ],
                       ],
                     ),
                   ),

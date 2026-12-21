@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
-import '../../../data/services/pixelator_service.dart';
 import '../../../domain/models/person.dart';
 import '../../core/state/friendex_store.dart';
 import '../../core/theme/friendex_theme.dart';
 import '../../core/widgets/bottom_nav_dock.dart';
+import '../../core/widgets/photo_viewer_dialog.dart';
 import '../../core/widgets/pixel_art.dart';
 import '../../core/widgets/pixel_avatar.dart';
 import '../../core/widgets/pixel_wood_frame.dart';
@@ -97,12 +97,12 @@ class PersonDetailScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        '${person.formattedDexNumber}  •  POKÉDEX ENTRY',
+                        '${person.formattedDexNumber}  •  FRIEND CARD',
                         style:
                             FriendexText.badge(color: FriendexColors.textInverse),
                       ),
                       Text(
-                        'PIXEL PHOTO',
+                        'PHOTO',
                         style:
                             FriendexText.badge(color: FriendexColors.textInverse),
                       ),
@@ -123,7 +123,7 @@ class PersonDetailScreen extends StatelessWidget {
                               PixelAvatar(person: person, size: 86),
                               const SizedBox(height: 6),
                               WoodPlankButton(
-                                label: 'RE-PIXEL',
+                                label: 'PHOTO',
                                 tone: WoodTone.oak,
                                 width: 86,
                                 height: 32,
@@ -132,7 +132,7 @@ class PersonDetailScreen extends StatelessWidget {
                                   color: FriendexColors.pixelInk,
                                 ),
                                 onPressed: () =>
-                                    _showPixelateModal(context, person),
+                                    _showPhotoPickerModal(context, person),
                               ),
                             ],
                           ),
@@ -333,7 +333,25 @@ class PersonDetailScreen extends StatelessWidget {
                   width: 118,
                   child: GestureDetector(
                     onTap: person.birthday != null
-                        ? () => store.exportBirthdayIcs(person)
+                        ? () {
+                            final bday = person.birthday!;
+                            final year =
+                                person.nextBirthdayYear() ?? DateTime.now().year;
+                            final eventDt =
+                                DateTime(year, bday.month, bday.day, 9, 0);
+                            showCustomCalendarReminderModal(
+                              context,
+                              uid: 'friendex-bday-${person.id}',
+                              title: "${person.name}'s Birthday",
+                              description: person.favoriteCake.isNotEmpty
+                                  ? 'Favorite cake: ${person.favoriteCake}'
+                                  : 'Remembered via Friendex',
+                              initialEventDateTime: eventDt,
+                              initialReminderDateTime:
+                                  eventDt.subtract(const Duration(days: 1)),
+                              repeatYearly: true,
+                            );
+                          }
                         : () => _showEditPersonModal(context, person),
                     child: _VitalCard(
                       icon: PixelSprites.calendar,
@@ -579,7 +597,24 @@ class PersonDetailScreen extends StatelessWidget {
                             textStyle: FriendexText.badge(
                               color: FriendexColors.pixelInk,
                             ),
-                            onPressed: () => store.exportPlanIcs(plan),
+                            onPressed: () {
+                              final eventDt = DateTime(
+                                plan.dueDate.year,
+                                plan.dueDate.month,
+                                plan.dueDate.day,
+                                9,
+                                0,
+                              );
+                              showCustomCalendarReminderModal(
+                                context,
+                                uid: 'friendex-plan-${plan.id}',
+                                title: '${plan.title} (${person.name})',
+                                description: 'Plan created in Friendex.',
+                                initialEventDateTime: eventDt,
+                                initialReminderDateTime:
+                                    eventDt.subtract(const Duration(days: 1)),
+                              );
+                            },
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -637,11 +672,24 @@ class PersonDetailScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (m.photoIds.isNotEmpty || m.samplePhotoKey != null) ...[
-                      MomentPhotoThumb(
-                        photoId: m.photoIds.isNotEmpty ? m.photoIds.first : null,
-                        sampleKey: m.samplePhotoKey,
-                        width: 52,
-                        height: 52,
+                      MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: GestureDetector(
+                          onTap: () => showMomentPhotoViewer(
+                            context,
+                            photoIds: m.photoIds,
+                            sampleKey: m.samplePhotoKey,
+                            caption: m.note,
+                            subtitle:
+                                '${m.timestamp.month}/${m.timestamp.day}/${m.timestamp.year}',
+                          ),
+                          child: MomentPhotoThumb(
+                            photoId: m.photoIds.isNotEmpty ? m.photoIds.first : null,
+                            sampleKey: m.samplePhotoKey,
+                            width: 52,
+                            height: 52,
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 10),
                     ],
@@ -685,6 +733,21 @@ class PersonDetailScreen extends StatelessWidget {
               const SizedBox(height: 8),
             ],
           ],
+          const SizedBox(height: 16),
+          WoodPlankButton(
+            label: 'REMOVE FRIEND',
+            tone: WoodTone.crimson,
+            expand: true,
+            height: 44,
+            onPressed: () => confirmRemovePerson(
+              context,
+              person: person,
+              onConfirm: () async {
+                await store.deletePerson(person.id);
+                if (context.mounted) Navigator.of(context).pop();
+              },
+            ),
+          ),
         ],
       ),
     );
@@ -710,28 +773,18 @@ class PersonDetailScreen extends StatelessWidget {
     return parts.skip(1).join(' ');
   }
 
-  /// On-Device Photo-to-Pixel Studio Modal (100% local Dart pixelator!)
-  Future<void> _showPixelateModal(BuildContext context, Person person) async {
+  /// Direct Photo Picker Modal (upload or take a photo, displayed as-is!)
+  Future<void> _showPhotoPickerModal(
+      BuildContext context, Person person) async {
     final store = FriendexScope.of(context);
     Uint8List? rawBytes;
     Uint8List? previewBytes = store.mediaBytesFor(person.pixelAvatarId);
-    int gridSize = 16;
-    var preset = PixelPalettePreset.pokedexWarm;
 
     await showDialog<void>(
       context: context,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
-            void regenerate() {
-              if (rawBytes == null) return;
-              previewBytes = store.previewPixelation(
-                rawBytes!,
-                gridSize: gridSize,
-                preset: preset,
-              );
-            }
-
             return Dialog(
               insetPadding: const EdgeInsets.symmetric(horizontal: 18),
               child: ConstrainedBox(
@@ -745,7 +798,7 @@ class PersonDetailScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('ON-DEVICE PIXELATOR',
+                          Text('FRIEND PHOTO',
                               style: FriendexText.headingCard()),
                           WoodPlankButton(
                             label: 'X',
@@ -760,13 +813,15 @@ class PersonDetailScreen extends StatelessWidget {
                       Center(
                         child: PixelAvatar(
                           person: person,
-                          size: 120,
+                          size: 140,
                           bytesOverride: previewBytes,
                         ),
                       ),
                       const SizedBox(height: 12),
                       WoodPlankButton(
-                        label: rawBytes == null ? 'CHOOSE PHOTO' : 'PICK ANOTHER PHOTO',
+                        label: rawBytes == null
+                            ? 'UPLOAD / TAKE PHOTO'
+                            : 'CHOOSE ANOTHER PHOTO',
                         tone: WoodTone.gold,
                         expand: true,
                         height: 44,
@@ -775,87 +830,27 @@ class PersonDetailScreen extends StatelessWidget {
                           if (picked == null) return;
                           setModalState(() {
                             rawBytes = picked;
-                            regenerate();
+                            previewBytes = picked;
                           });
                         },
                       ),
-                      const SizedBox(height: 12),
-                      Text('PIXEL RESOLUTION', style: FriendexText.badge()),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          for (final g in const [12, 16, 24]) ...[
-                            if (g != 12) const SizedBox(width: 6),
-                            Expanded(
-                              child: WoodPlankButton(
-                                label: '${g}x$g',
-                                tone: gridSize == g
-                                    ? WoodTone.emerald
-                                    : WoodTone.oak,
-                                height: 38,
-                                onPressed: () => setModalState(() {
-                                  gridSize = g;
-                                  regenerate();
-                                }),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Text('RETRO PALETTE', style: FriendexText.badge()),
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          for (final p in PixelPalettePreset.values)
-                            GestureDetector(
-                              onTap: () => setModalState(() {
-                                preset = p;
-                                regenerate();
-                              }),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: preset == p
-                                      ? FriendexColors.pixelInk
-                                      : FriendexColors.card,
-                                  borderRadius: BorderRadius.circular(4),
-                                  border: Border.all(
-                                    color: FriendexColors.pixelInk,
-                                    width: 1.5,
-                                  ),
-                                ),
-                                child: Text(
-                                  p.label.toUpperCase(),
-                                  style: FriendexText.badge(
-                                    color: preset == p
-                                        ? FriendexColors.textInverse
-                                        : FriendexColors.pixelInk,
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
+                      const SizedBox(height: 8),
+                      Text(
+                        'Photo is displayed as-is and saved 100% locally on your device.',
+                        style: FriendexText.caption(),
                       ),
                       const SizedBox(height: 14),
                       WoodPlankButton(
-                        label: 'SAVE PIXEL PORTRAIT',
+                        label: 'SAVE PHOTO',
                         tone: WoodTone.crimson,
                         expand: true,
                         height: 46,
                         onPressed: rawBytes == null
                             ? null
                             : () async {
-                                await store.pixelateAndSaveAvatar(
+                                await store.savePersonPhoto(
                                   personId: person.id,
                                   rawImageBytes: rawBytes!,
-                                  gridSize: gridSize,
-                                  preset: preset,
                                 );
                                 if (ctx.mounted) Navigator.of(ctx).pop();
                               },

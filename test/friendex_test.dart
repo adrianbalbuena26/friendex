@@ -226,6 +226,98 @@ void main() {
       expect(store.upcomingBirthdays(withinDays: 10).any((p) => p.id == bdayPerson.id), isTrue);
       await store.markBirthdayDone(bdayPerson.id);
       expect(store.upcomingBirthdays(withinDays: 10).any((p) => p.id == bdayPerson.id), isFalse);
+
+      // Remove a person cleanly from Friends and Circles
+      await store.deletePerson(p1.id);
+      expect(store.personById(p1.id), isNull);
+      expect(store.groupById(group.id)!.memberIds, isNot(contains(p1.id)));
+    });
+
+    test('Personal tab: personal plans, custom timed .ics, buy list, QRs, and Utang list', () async {
+      final ics = IcsService();
+      final customIcs = ics.buildCustomTimedEvent(
+        uid: 'custom-1',
+        title: 'Dentist Appointment',
+        description: 'Bring card',
+        eventDateTime: DateTime(2026, 12, 25, 14, 30),
+        reminderDateTime: DateTime(2026, 12, 25, 12, 30),
+      );
+      expect(customIcs, contains('DTSTART:20261225T143000'));
+      expect(customIcs, contains('TRIGGER:-PT120M'));
+
+      final store = FriendexStore(
+        repository: FriendexRepository(db: LocalDbService()),
+      );
+      await store.initialize();
+
+      // Personal Plan
+      final pp = await store.addPersonalPlan(
+        title: 'Renew Passport',
+        dueDateTime: DateTime(2026, 12, 28, 10, 0),
+      );
+      expect(store.personalPlans.length, 1);
+      await store.togglePersonalPlanDone(pp.id);
+      expect(store.personalPlans.first.isDone, isTrue);
+
+      // What to Buy
+      final buy = await store.addBuyItem(
+        name: 'Matcha Powder',
+        estimatedPrice: 350,
+        reminderDateTime: DateTime(2026, 12, 24, 17, 0),
+      );
+      expect(store.buyItems.length, 1);
+      await store.toggleBuyItemBought(buy.id);
+      expect(store.buyItems.first.isBought, isTrue);
+
+      // Social QR
+      final qr = await store.addSocialQr(
+        platform: 'Instagram',
+        handle: '@adrian',
+        qrImageBytes: Uint8List.fromList([9, 8, 7, 6]),
+      );
+      expect(store.socialQrs.length, 1);
+      expect(store.mediaBytesFor(qr.imageId), isNotNull);
+
+      // Utang List + Paid toggle
+      final u1 = await store.addUtang(
+        personName: 'Maya Lin',
+        amount: 200,
+        iOweThem: true,
+        note: 'Grab fare',
+      );
+      await store.addUtang(
+        personName: 'Kenji Sato',
+        amount: 500,
+        iOweThem: false,
+        note: 'Samgyup',
+      );
+      expect(store.totalIOwe, 200);
+      expect(store.totalOwedToMe, 500);
+
+      await store.toggleUtangPaid(u1.id);
+      expect(store.totalIOwe, 0);
+      expect(store.utangList.firstWhere((u) => u.id == u1.id).isPaid, isTrue);
+
+      // ZIP Backup round-trip includes all Personal items
+      final zip = ZipBackupService();
+      final encoded = zip.encodeZip(
+        FriendexBackupBundle(
+          people: store.people,
+          moments: store.moments,
+          followUps: store.plans,
+          groups: store.groups,
+          personalPlans: store.personalPlans,
+          buyItems: store.buyItems,
+          socialQrs: store.socialQrs,
+          utangList: store.utangList,
+          media: {qr.imageId: Uint8List.fromList([9, 8, 7, 6])},
+        ),
+      );
+      final decoded = zip.decodeZip(encoded);
+      expect(decoded.personalPlans.length, 1);
+      expect(decoded.buyItems.length, 1);
+      expect(decoded.socialQrs.length, 1);
+      expect(decoded.utangList.length, 2);
     });
   });
 }

@@ -190,7 +190,7 @@ class _SaveMomentScreenState extends State<SaveMomentScreen> {
             Align(
               alignment: Alignment.centerLeft,
               child: SkyPill(
-                label: 'SAVED TO FRIENDEX & TIMELINE',
+                label: 'SAVED TO FRIENDEX & MEMORY LOG',
                 backgroundColor: FriendexColors.mintTint,
                 textColor: FriendexColors.textEmerald,
                 leading: PixelArtWidget(
@@ -216,10 +216,10 @@ class _SaveMomentScreenState extends State<SaveMomentScreen> {
                 ),
                 const SizedBox(height: 8),
 
-                // Optional Friend Circle Quick Picker
+                // Optional Circle of Friends Quick Picker
                 if (store.groups.isNotEmpty) ...[
                   Text(
-                    'OR PICK A FRIEND CIRCLE',
+                    'OR PICK A CIRCLE OF FRIENDS',
                     style: FriendexText.badge(
                       color: FriendexColors.textSecondary,
                     ),

@@ -32,7 +32,7 @@ class PixelAvatar extends StatelessWidget {
       inner = Image.memory(
         bytes,
         fit: BoxFit.cover,
-        filterQuality: FilterQuality.none,
+        filterQuality: FilterQuality.medium,
         gaplessPlayback: true,
       );
     } else {
