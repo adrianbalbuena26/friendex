@@ -131,11 +131,12 @@ class HomeScreen extends StatelessWidget {
             ),
           )
         else ...[
-          for (final person in birthdays.take(2)) ...[
+          for (final person in birthdays.take(3)) ...[
             _BirthdayReminderCard(
               person: person,
               onTapPerson: () => onOpenPerson(person.id),
               onExportIcs: () => store.exportBirthdayIcs(person),
+              onMarkDone: () => store.markBirthdayDone(person.id),
             ),
             const SizedBox(height: 10),
           ],
@@ -497,11 +498,13 @@ class _BirthdayReminderCard extends StatelessWidget {
     required this.person,
     required this.onTapPerson,
     required this.onExportIcs,
+    required this.onMarkDone,
   });
 
   final Person person;
   final VoidCallback onTapPerson;
   final VoidCallback onExportIcs;
+  final VoidCallback onMarkDone;
 
   @override
   Widget build(BuildContext context) {
@@ -515,58 +518,81 @@ class _BirthdayReminderCard extends StatelessWidget {
 
     return PixelWoodFrame(
       padding: const EdgeInsets.all(10),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          GestureDetector(
-            onTap: onTapPerson,
-            child: const InlineIconTile(
-              spec: PixelSprites.cake,
-              tileSize: 38,
-              iconSize: 18,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onTapPerson,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "${person.name}'s Birthday",
-                    style: FriendexText.bodyPrimary(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
+            children: [
+              GestureDetector(
+                onTap: onTapPerson,
+                child: const InlineIconTile(
+                  spec: PixelSprites.cake,
+                  tileSize: 38,
+                  iconSize: 18,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onTapPerson,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      TypePill(
-                        label: tag,
-                        backgroundColor: FriendexColors.accentCrimson,
-                        textColor: FriendexColors.textInverse,
+                      Text(
+                        "${person.name}'s Birthday",
+                        style: FriendexText.bodyPrimary(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      Text(cake, style: FriendexText.caption()),
+                      const SizedBox(height: 4),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          TypePill(
+                            label: tag,
+                            backgroundColor: FriendexColors.accentCrimson,
+                            textColor: FriendexColors.textInverse,
+                          ),
+                          Text(cake, style: FriendexText.caption()),
+                        ],
+                      ),
                     ],
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
-          const SizedBox(width: 8),
-          WoodPlankButton(
-            label: '.ICS',
-            tone: WoodTone.oak,
-            width: 44,
-            height: 44,
-            padding: EdgeInsets.zero,
-            textStyle: FriendexText.badge(color: FriendexColors.pixelInk),
-            semanticLabel: 'Export birthday calendar event',
-            onPressed: onExportIcs,
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: WoodPlankButton(
+                  label: 'SAVE TO CALENDAR',
+                  tone: WoodTone.oak,
+                  expand: true,
+                  height: 38,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  textStyle: FriendexText.badge(color: FriendexColors.pixelInk),
+                  semanticLabel:
+                      'Save birthday to calendar with 5-day and 1-day alerts',
+                  onPressed: onExportIcs,
+                ),
+              ),
+              const SizedBox(width: 6),
+              WoodPlankButton(
+                label: 'DONE',
+                tone: WoodTone.emerald,
+                width: 64,
+                height: 38,
+                padding: EdgeInsets.zero,
+                textStyle: FriendexText.badge(color: FriendexColors.textInverse),
+                semanticLabel: 'Mark birthday done',
+                onPressed: onMarkDone,
+              ),
+            ],
           ),
         ],
       ),
@@ -604,78 +630,102 @@ class _PlanReminderCard extends StatelessWidget {
 
     return PixelWoodFrame(
       padding: const EdgeInsets.all(10),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          GestureDetector(
-            onTap: onToggleDone,
-            child: const InlineIconTile(
-              spec: PixelSprites.scroll,
-              tileSize: 38,
-              iconSize: 18,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: GestureDetector(
-              onTap: onTapTarget,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    plan.title,
-                    style: FriendexText.bodyPrimary(),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
+            children: [
+              GestureDetector(
+                onTap: onToggleDone,
+                child: const InlineIconTile(
+                  spec: PixelSprites.scroll,
+                  tileSize: 38,
+                  iconSize: 18,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onTapTarget,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      TypePill(
-                        label: tag,
-                        backgroundColor: FriendexColors.accentCobalt,
-                        textColor: FriendexColors.textInverse,
+                      Text(
+                        plan.title,
+                        style: FriendexText.bodyPrimary(),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      if (group != null)
-                        TypePill(
-                          label: group!.name,
-                          backgroundColor: groupToneColor(group!.toneKey),
-                          textColor: FriendexColors.textInverse,
-                        )
-                      else
-                        Text(
-                          person != null ? person!.name : 'Plan',
-                          style: FriendexText.caption(),
-                        ),
+                      const SizedBox(height: 4),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          TypePill(
+                            label: tag,
+                            backgroundColor: FriendexColors.accentCobalt,
+                            textColor: FriendexColors.textInverse,
+                          ),
+                          if (group != null)
+                            TypePill(
+                              label: group!.name,
+                              backgroundColor: groupToneColor(group!.toneKey),
+                              textColor: FriendexColors.textInverse,
+                            )
+                          else
+                            Text(
+                              person != null ? person!.name : 'Plan',
+                              style: FriendexText.caption(),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
-          const SizedBox(width: 6),
-          WoodPlankButton(
-            label: '.ICS',
-            tone: WoodTone.oak,
-            width: 42,
-            height: 42,
-            padding: EdgeInsets.zero,
-            textStyle: FriendexText.badge(color: FriendexColors.pixelInk),
-            semanticLabel: 'Export plan calendar event',
-            onPressed: onExportIcs,
-          ),
-          const SizedBox(width: 6),
-          WoodPlankButton(
-            label: 'DEL',
-            tone: WoodTone.crimson,
-            width: 42,
-            height: 42,
-            padding: EdgeInsets.zero,
-            textStyle: FriendexText.badge(color: FriendexColors.textInverse),
-            semanticLabel: 'Delete plan',
-            onPressed: onDelete,
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: WoodPlankButton(
+                  label: 'SAVE TO CALENDAR',
+                  tone: WoodTone.oak,
+                  expand: true,
+                  height: 38,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  textStyle: FriendexText.badge(color: FriendexColors.pixelInk),
+                  semanticLabel:
+                      'Save plan to calendar with 5-day and 1-day alerts',
+                  onPressed: onExportIcs,
+                ),
+              ),
+              const SizedBox(width: 6),
+              WoodPlankButton(
+                label: 'DONE',
+                tone: WoodTone.emerald,
+                width: 58,
+                height: 38,
+                padding: EdgeInsets.zero,
+                textStyle: FriendexText.badge(color: FriendexColors.textInverse),
+                semanticLabel: 'Mark plan done',
+                onPressed: onToggleDone,
+              ),
+              const SizedBox(width: 6),
+              WoodPlankButton(
+                label: 'DEL',
+                tone: WoodTone.crimson,
+                width: 48,
+                height: 38,
+                padding: EdgeInsets.zero,
+                textStyle: FriendexText.badge(color: FriendexColors.textInverse),
+                semanticLabel: 'Delete plan',
+                onPressed: onDelete,
+              ),
+            ],
           ),
         ],
       ),

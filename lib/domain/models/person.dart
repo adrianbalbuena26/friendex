@@ -56,6 +56,7 @@ class Person {
     this.avatarFrameTone = 'emerald',
     required this.createdAt,
     this.isStub = false,
+    this.lastCelebratedBirthdayYear,
   });
 
   final String id;
@@ -78,6 +79,7 @@ class Person {
   final String avatarFrameTone; // emerald, cobalt, amber, plum, crimson
   final DateTime createdAt;
   final bool isStub;
+  final int? lastCelebratedBirthdayYear;
 
   String get formattedDexNumber => '#${dexNumber.toString().padLeft(3, '0')}';
 
@@ -90,6 +92,18 @@ class Person {
         (now.month == birthday!.month && now.day >= birthday!.day);
     if (!hadBirthdayThisYear) age--;
     return age < 0 ? 0 : age;
+  }
+
+  /// Calendar year of the next upcoming birthday from [referenceDate].
+  int? nextBirthdayYear([DateTime? referenceDate]) {
+    if (birthday == null) return null;
+    final ref = referenceDate ?? DateTime.now();
+    final today = DateTime(ref.year, ref.month, ref.day);
+    var next = DateTime(today.year, birthday!.month, birthday!.day);
+    if (next.isBefore(today)) {
+      next = DateTime(today.year + 1, birthday!.month, birthday!.day);
+    }
+    return next.year;
   }
 
   /// Days until next birthday from [referenceDate] (0 = today).
@@ -135,6 +149,7 @@ class Person {
     String? avatarFrameTone,
     DateTime? createdAt,
     bool? isStub,
+    int? lastCelebratedBirthdayYear,
   }) {
     return Person(
       id: id ?? this.id,
@@ -157,6 +172,8 @@ class Person {
       avatarFrameTone: avatarFrameTone ?? this.avatarFrameTone,
       createdAt: createdAt ?? this.createdAt,
       isStub: isStub ?? this.isStub,
+      lastCelebratedBirthdayYear:
+          lastCelebratedBirthdayYear ?? this.lastCelebratedBirthdayYear,
     );
   }
 
@@ -181,6 +198,7 @@ class Person {
         'avatarFrameTone': avatarFrameTone,
         'createdAt': createdAt.toIso8601String(),
         'isStub': isStub,
+        'lastCelebratedBirthdayYear': lastCelebratedBirthdayYear,
       };
 
   factory Person.fromJson(Map<String, dynamic> json) => Person(
@@ -209,5 +227,7 @@ class Person {
         createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
             DateTime.now(),
         isStub: json['isStub'] as bool? ?? false,
+        lastCelebratedBirthdayYear:
+            (json['lastCelebratedBirthdayYear'] as num?)?.toInt(),
       );
 }

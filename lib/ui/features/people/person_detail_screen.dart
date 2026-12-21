@@ -341,7 +341,7 @@ class PersonDetailScreen extends StatelessWidget {
                       value: person.birthday != null
                           ? _bdayShort(person.birthday!)
                           : 'SET',
-                      sub: person.birthday != null ? 'Tap .ICS' : 'Add date',
+                      sub: person.birthday != null ? 'Save Cal' : 'Add date',
                     ),
                   ),
                 ),
@@ -514,78 +514,106 @@ class PersonDetailScreen extends StatelessWidget {
             for (final plan in personPlans) ...[
               PixelWoodFrame(
                 padding: const EdgeInsets.all(10),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    GestureDetector(
-                      onTap: () => store.togglePlanDone(plan.id),
-                      child: InlineIconTile(
-                        spec: plan.isDone
-                            ? PixelSprites.checkGreen
-                            : PixelSprites.scroll,
-                        tileSize: 36,
-                        iconSize: 16,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            plan.title,
-                            style: FriendexText.bodyPrimary(
-                              color: plan.isDone
-                                  ? FriendexColors.textMuted
-                                  : FriendexColors.textPrimary,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                    Row(
+                      children: [
+                        GestureDetector(
+                          onTap: () => store.togglePlanDone(plan.id),
+                          child: InlineIconTile(
+                            spec: plan.isDone
+                                ? PixelSprites.checkGreen
+                                : PixelSprites.scroll,
+                            tileSize: 36,
+                            iconSize: 16,
                           ),
-                          const SizedBox(height: 4),
-                          Wrap(
-                            spacing: 6,
-                            crossAxisAlignment: WrapCrossAlignment.center,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              TypePill(
-                                label: plan.isDone
-                                    ? 'DONE'
-                                    : shortPlanDate(plan.dueDate),
-                                backgroundColor: plan.isDone
-                                    ? FriendexColors.accentEmerald
-                                    : FriendexColors.accentCobalt,
-                                textColor: FriendexColors.textInverse,
+                              Text(
+                                plan.title,
+                                style: FriendexText.bodyPrimary(
+                                  color: plan.isDone
+                                      ? FriendexColors.textMuted
+                                      : FriendexColors.textPrimary,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              Text('Plan', style: FriendexText.caption()),
+                              const SizedBox(height: 4),
+                              Wrap(
+                                spacing: 6,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  TypePill(
+                                    label: plan.isDone
+                                        ? 'DONE'
+                                        : shortPlanDate(plan.dueDate),
+                                    backgroundColor: plan.isDone
+                                        ? FriendexColors.accentEmerald
+                                        : FriendexColors.accentCobalt,
+                                    textColor: FriendexColors.textInverse,
+                                  ),
+                                  Text('Plan', style: FriendexText.caption()),
+                                ],
+                              ),
                             ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 6),
-                    WoodPlankButton(
-                      label: '.ICS',
-                      width: 42,
-                      height: 40,
-                      padding: EdgeInsets.zero,
-                      textStyle:
-                          FriendexText.badge(color: FriendexColors.pixelInk),
-                      onPressed: () => store.exportPlanIcs(plan),
-                    ),
-                    const SizedBox(width: 6),
-                    WoodPlankButton(
-                      label: 'DEL',
-                      tone: WoodTone.crimson,
-                      width: 42,
-                      height: 40,
-                      padding: EdgeInsets.zero,
-                      textStyle:
-                          FriendexText.badge(color: FriendexColors.textInverse),
-                      semanticLabel: 'Delete plan',
-                      onPressed: () => confirmDeletePlan(
-                        context,
-                        plan: plan,
-                        onConfirm: () => store.deletePlan(plan.id),
-                      ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: WoodPlankButton(
+                            label: 'SAVE TO CALENDAR',
+                            tone: WoodTone.oak,
+                            expand: true,
+                            height: 38,
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            textStyle: FriendexText.badge(
+                              color: FriendexColors.pixelInk,
+                            ),
+                            onPressed: () => store.exportPlanIcs(plan),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        WoodPlankButton(
+                          label: plan.isDone ? 'UNDO' : 'DONE',
+                          tone: plan.isDone ? WoodTone.oak : WoodTone.emerald,
+                          width: 58,
+                          height: 38,
+                          padding: EdgeInsets.zero,
+                          textStyle: FriendexText.badge(
+                            color: plan.isDone
+                                ? FriendexColors.pixelInk
+                                : FriendexColors.textInverse,
+                          ),
+                          onPressed: () => store.togglePlanDone(plan.id),
+                        ),
+                        const SizedBox(width: 6),
+                        WoodPlankButton(
+                          label: 'DEL',
+                          tone: WoodTone.crimson,
+                          width: 48,
+                          height: 38,
+                          padding: EdgeInsets.zero,
+                          textStyle: FriendexText.badge(
+                            color: FriendexColors.textInverse,
+                          ),
+                          semanticLabel: 'Delete plan',
+                          onPressed: () => confirmDeletePlan(
+                            context,
+                            plan: plan,
+                            onConfirm: () => store.deletePlan(plan.id),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

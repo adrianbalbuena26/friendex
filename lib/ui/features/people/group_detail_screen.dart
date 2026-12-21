@@ -390,76 +390,101 @@ class _GroupPlanCard extends StatelessWidget {
 
     return PixelWoodFrame(
       padding: const EdgeInsets.all(10),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          GestureDetector(
-            onTap: onToggleDone,
-            child: InlineIconTile(
-              spec: plan.isDone
-                  ? PixelSprites.checkGreen
-                  : PixelSprites.scroll,
-              tileSize: 36,
-              iconSize: 16,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  plan.title,
-                  style: FriendexText.bodyPrimary(
-                    color: plan.isDone
-                        ? FriendexColors.textMuted
-                        : FriendexColors.textPrimary,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+          Row(
+            children: [
+              GestureDetector(
+                onTap: onToggleDone,
+                child: InlineIconTile(
+                  spec: plan.isDone
+                      ? PixelSprites.checkGreen
+                      : PixelSprites.scroll,
+                  tileSize: 36,
+                  iconSize: 16,
                 ),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    TypePill(
-                      label: tag,
-                      backgroundColor: plan.isDone
-                          ? FriendexColors.accentEmerald
-                          : FriendexColors.accentCobalt,
-                      textColor: FriendexColors.textInverse,
-                    ),
                     Text(
-                      shortPlanDate(plan.dueDate),
-                      style: FriendexText.caption(),
+                      plan.title,
+                      style: FriendexText.bodyPrimary(
+                        color: plan.isDone
+                            ? FriendexColors.textMuted
+                            : FriendexColors.textPrimary,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        TypePill(
+                          label: tag,
+                          backgroundColor: plan.isDone
+                              ? FriendexColors.accentEmerald
+                              : FriendexColors.accentCobalt,
+                          textColor: FriendexColors.textInverse,
+                        ),
+                        Text(
+                          shortPlanDate(plan.dueDate),
+                          style: FriendexText.caption(),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          const SizedBox(width: 6),
-          WoodPlankButton(
-            label: '.ICS',
-            tone: WoodTone.oak,
-            width: 42,
-            height: 40,
-            padding: EdgeInsets.zero,
-            textStyle: FriendexText.badge(color: FriendexColors.pixelInk),
-            semanticLabel: 'Export plan calendar event',
-            onPressed: onExportIcs,
-          ),
-          const SizedBox(width: 6),
-          WoodPlankButton(
-            label: 'DEL',
-            tone: WoodTone.crimson,
-            width: 42,
-            height: 40,
-            padding: EdgeInsets.zero,
-            textStyle: FriendexText.badge(color: FriendexColors.textInverse),
-            semanticLabel: 'Delete plan',
-            onPressed: onDelete,
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: WoodPlankButton(
+                  label: 'SAVE TO CALENDAR',
+                  tone: WoodTone.oak,
+                  expand: true,
+                  height: 38,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  textStyle: FriendexText.badge(color: FriendexColors.pixelInk),
+                  semanticLabel: 'Save plan to calendar',
+                  onPressed: onExportIcs,
+                ),
+              ),
+              const SizedBox(width: 6),
+              WoodPlankButton(
+                label: plan.isDone ? 'UNDO' : 'DONE',
+                tone: plan.isDone ? WoodTone.oak : WoodTone.emerald,
+                width: 58,
+                height: 38,
+                padding: EdgeInsets.zero,
+                textStyle: FriendexText.badge(
+                  color: plan.isDone
+                      ? FriendexColors.pixelInk
+                      : FriendexColors.textInverse,
+                ),
+                onPressed: onToggleDone,
+              ),
+              const SizedBox(width: 6),
+              WoodPlankButton(
+                label: 'DEL',
+                tone: WoodTone.crimson,
+                width: 48,
+                height: 38,
+                padding: EdgeInsets.zero,
+                textStyle: FriendexText.badge(color: FriendexColors.textInverse),
+                semanticLabel: 'Delete plan',
+                onPressed: onDelete,
+              ),
+            ],
           ),
         ],
       ),

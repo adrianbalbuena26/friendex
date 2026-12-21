@@ -73,6 +73,8 @@ void main() {
       expect(bdayIcs, contains('RRULE:FREQ=YEARLY'));
       expect(bdayIcs, contains("Maya Lin's Birthday"));
       expect(bdayIcs, contains('Matcha Mille Crepe'));
+      expect(bdayIcs, contains('TRIGGER:-P5D'));
+      expect(bdayIcs, contains('TRIGGER:-P1D'));
 
       final plan = FollowUpReminder(
         id: 'f1',
@@ -82,6 +84,8 @@ void main() {
       );
       final planIcs = ics.buildPlanEvent(plan, person: person);
       expect(planIcs, contains('Ask about demo day (Maya Lin)'));
+      expect(planIcs, contains('TRIGGER:-P5D'));
+      expect(planIcs, contains('TRIGGER:-P1D'));
 
       final group = FriendGroup(
         id: 'g1',
@@ -212,6 +216,16 @@ void main() {
       expect(store.momentsForGroup(group.id).length, 1);
       expect(store.meetupCount(p1.id), 1);
       expect(store.meetupCount(p2.id), 1);
+
+      // Mark an upcoming birthday done so it hides from Home for this year
+      final soon = DateTime.now().add(const Duration(days: 3));
+      final bdayPerson = await store.createPerson(
+        name: 'Sora Tanaka',
+        birthday: DateTime(2000, soon.month, soon.day),
+      );
+      expect(store.upcomingBirthdays(withinDays: 10).any((p) => p.id == bdayPerson.id), isTrue);
+      await store.markBirthdayDone(bdayPerson.id);
+      expect(store.upcomingBirthdays(withinDays: 10).any((p) => p.id == bdayPerson.id), isFalse);
     });
   });
 }

@@ -117,13 +117,31 @@ class FriendexStore extends ChangeNotifier {
   List<Person> upcomingBirthdays({int withinDays = 45}) {
     final list = _people.where((p) {
       final d = p.daysUntilBirthday();
-      return d != null && d <= withinDays;
+      if (d == null || d > withinDays) return false;
+      final nextYear = p.nextBirthdayYear();
+      if (nextYear != null && p.lastCelebratedBirthdayYear == nextYear) {
+        return false;
+      }
+      return true;
     }).toList();
     list.sort(
       (a, b) => (a.daysUntilBirthday() ?? 999)
           .compareTo(b.daysUntilBirthday() ?? 999),
     );
     return list;
+  }
+
+  Future<void> markBirthdayDone(String personId) async {
+    final target = personById(personId);
+    if (target == null) return;
+    final nextYear = target.nextBirthdayYear();
+    if (nextYear == null) return;
+    _people = _people
+        .map((p) => p.id == personId
+            ? p.copyWith(lastCelebratedBirthdayYear: nextYear)
+            : p)
+        .toList();
+    await _persist('BIRTHDAY MARKED DONE');
   }
 
   List<FollowUpReminder> get pendingPlans {

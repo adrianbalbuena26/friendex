@@ -64,9 +64,6 @@ class _TimelineScreenState extends State<TimelineScreen> {
         ? store.moments
         : (momentsByDay[_selectedDay!] ?? const <Moment>[]);
 
-    final birthdays = store.upcomingBirthdays(withinDays: 14);
-    final plans = store.pendingPlans;
-
     const months = [
       'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
       'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
@@ -157,178 +154,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
         ),
         const SizedBox(height: 20),
 
-        // 2. Upcoming Plans & Birthdays
-        const Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            WoodSignboard(title: 'UPCOMING PLANS'),
-            SkyPill(label: 'NEXT 14 DAYS'),
-          ],
-        ),
-        const SizedBox(height: 10),
-        if (plans.isEmpty && birthdays.isEmpty) ...[
-          PixelWoodFrame(
-            child: Text(
-              'No birthdays or plans in the next 14 days. Add a birthday or plan on a person, group, or moment.',
-              style: FriendexText.bodySecondary(
-                color: FriendexColors.textSecondary,
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-        ],
-        for (final plan in plans.take(4)) ...[
-          Builder(
-            builder: (_) {
-              final planGroup = store.groupById(plan.groupId);
-              final planPerson = store.personById(plan.personId);
-              return PixelWoodFrame(
-                padding: const EdgeInsets.all(10),
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => store.togglePlanDone(plan.id),
-                      child: const InlineIconTile(
-                        spec: PixelSprites.scroll,
-                        tileSize: 36,
-                        iconSize: 16,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {
-                          if (planGroup != null) {
-                            widget.onOpenGroup(planGroup.id);
-                          } else if (planPerson != null) {
-                            widget.onOpenPerson(planPerson.id);
-                          }
-                        },
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(plan.title, style: FriendexText.bodyPrimary()),
-                            const SizedBox(height: 4),
-                            Wrap(
-                              spacing: 6,
-                              runSpacing: 4,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                TypePill(
-                                  label: _shortDate(plan.dueDate),
-                                  backgroundColor: FriendexColors.accentCobalt,
-                                  textColor: FriendexColors.textInverse,
-                                ),
-                                if (planGroup != null)
-                                  TypePill(
-                                    label: planGroup.name,
-                                    backgroundColor:
-                                        groupToneColor(planGroup.toneKey),
-                                    textColor: FriendexColors.textInverse,
-                                  )
-                                else
-                                  Text(
-                                    planPerson != null
-                                        ? planPerson.name
-                                        : 'Plan',
-                                    style: FriendexText.caption(),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    WoodPlankButton(
-                      label: '.ICS',
-                      width: 42,
-                      height: 42,
-                      padding: EdgeInsets.zero,
-                      textStyle:
-                          FriendexText.badge(color: FriendexColors.pixelInk),
-                      onPressed: () => store.exportPlanIcs(plan),
-                    ),
-                    const SizedBox(width: 6),
-                    WoodPlankButton(
-                      label: 'DEL',
-                      tone: WoodTone.crimson,
-                      width: 42,
-                      height: 42,
-                      padding: EdgeInsets.zero,
-                      textStyle:
-                          FriendexText.badge(color: FriendexColors.textInverse),
-                      semanticLabel: 'Delete plan',
-                      onPressed: () => confirmDeletePlan(
-                        context,
-                        plan: plan,
-                        onConfirm: () => store.deletePlan(plan.id),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 10),
-        ],
-        for (final b in birthdays.take(2)) ...[
-          PixelWoodFrame(
-            padding: const EdgeInsets.all(10),
-            child: Row(
-              children: [
-                const InlineIconTile(
-                  spec: PixelSprites.cake,
-                  tileSize: 36,
-                  iconSize: 16,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text("${b.name}'s Birthday",
-                          style: FriendexText.bodyPrimary()),
-                      const SizedBox(height: 4),
-                      Wrap(
-                        spacing: 6,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          TypePill(
-                            label: b.birthday != null
-                                ? _shortDate(b.birthday!)
-                                : 'SOON',
-                            backgroundColor: FriendexColors.accentCrimson,
-                            textColor: FriendexColors.textInverse,
-                          ),
-                          Text(
-                            b.favoriteCake.isNotEmpty
-                                ? b.favoriteCake
-                                : 'Birthday',
-                            style: FriendexText.caption(),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                WoodPlankButton(
-                  label: '.ICS',
-                  width: 44,
-                  height: 44,
-                  padding: EdgeInsets.zero,
-                  textStyle: FriendexText.badge(color: FriendexColors.pixelInk),
-                  onPressed: () => store.exportBirthdayIcs(b),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-        ],
-        const SizedBox(height: 10),
-
-        // 3. Living Spine Catch-Ups
+        // 2. Living Spine Catch-Ups
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -423,15 +249,6 @@ class _TimelineScreenState extends State<TimelineScreen> {
         ),
       ],
     );
-  }
-
-  String _shortDate(DateTime d) {
-    const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
-    const months = [
-      'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
-      'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
-    ];
-    return '${days[d.weekday - 1]} ${months[d.month - 1]} ${d.day}';
   }
 }
 
