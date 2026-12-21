@@ -28,3 +28,8 @@ build/
 coverage/
 flutter/
 .vercel/
+
+# Environment & Secrets
+.env
+.env.*
+*.env
