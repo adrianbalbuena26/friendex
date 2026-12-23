@@ -1,9 +1,9 @@
-// Friendex Offline-First PWA Service Worker (v3)
+// Friendex Offline-First PWA Service Worker (v4)
 // Caches the entire Flutter Web shell, self-hosted CanvasKit, bundled Google Fonts
-// static TTFs, AND Google Fonts CDN responses so Press Start 2P, Silkscreen,
-// and Pixelify Sans work identically online and offline (including Airplane Mode).
+// static TTFs, mascot + backdrop art, AND Google Fonts CDN responses so Press Start 2P,
+// Silkscreen, and Pixelify Sans work identically online and offline (including Airplane Mode).
 
-const CACHE_NAME = 'friendex-offline-v3';
+const CACHE_NAME = 'friendex-offline-v4';
 
 const CORE_ASSETS = [
   '/',
@@ -19,6 +19,8 @@ const CORE_ASSETS = [
   '/assets/FontManifest.json',
   '/assets/AssetManifest.bin',
   '/assets/assets/images/bg_sky_meadow.jpg',
+  '/assets/assets/images/mascot_capybara.png',
+  '/assets/assets/images/mascot_backdrop.jpg',
   '/assets/google_fonts/PressStart2P-Regular.ttf',
   '/assets/google_fonts/Silkscreen-Regular.ttf',
   '/assets/google_fonts/Silkscreen-Bold.ttf',

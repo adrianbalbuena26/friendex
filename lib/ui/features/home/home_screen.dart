@@ -46,37 +46,20 @@ class HomeScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
-        // 1. Hero Greeting & Month Recap Cartridge Card
+        // 1. Hero Mascot Greeting & Month Recap Cartridge Card
         PixelWoodFrame(
           padding: EdgeInsets.zero,
           clipCavity: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _PixelTimeBanner(now: now),
-              Container(height: 2, color: FriendexColors.pixelInk),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _greetingFor(now),
-                      style: FriendexText.headingScreen(),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      store.people.isEmpty
-                          ? '0 people in your Dex  •  100% private on this device'
-                          : '${store.friendsSeenThisWeek} friends seen this week  •  ${store.people.length} in your Dex',
-                      style: FriendexText.bodySecondary(
-                        color: FriendexColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
+              _MascotGreetingHero(
+                greeting: '${_greetingFor(now)}!',
+                subtitle: store.people.isEmpty
+                    ? '0 people in your Dex · 100% private on this device'
+                    : '${store.friendsSeenThisWeek} friends seen this week · ${store.people.length} in your Dex',
               ),
-              Container(height: 1.5, color: FriendexColors.pixelInk),
+              Container(height: 2, color: FriendexColors.pixelInk),
               Container(
                 color: FriendexColors.cardWarm,
                 padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
@@ -387,34 +370,75 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _PixelTimeBanner extends StatelessWidget {
-  const _PixelTimeBanner({required this.now});
+class _MascotGreetingHero extends StatelessWidget {
+  const _MascotGreetingHero({
+    required this.greeting,
+    required this.subtitle,
+  });
 
-  final DateTime now;
+  final String greeting;
+  final String subtitle;
 
   @override
   Widget build(BuildContext context) {
-    const months = [
-      'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
-      'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
-    ];
-    final period = now.hour < 12
-        ? 'MORNING'
-        : (now.hour < 17 ? 'AFTERNOON' : 'EVENING');
-    final dateTag = '$period  •  ${months[now.month - 1]} ${now.day}';
-
     return SizedBox(
-      height: 86,
+      height: 170,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          CustomPaint(
-            painter: _EveningCafeBannerPainter(isDaytime: now.hour >= 6 && now.hour < 17),
+          Image.asset(
+            'assets/images/mascot_backdrop.jpg',
+            fit: BoxFit.cover,
+            alignment: Alignment.bottomCenter,
+            filterQuality: FilterQuality.medium,
           ),
           Positioned(
-            left: 12,
-            top: 12,
-            child: SkyPill(label: dateTag),
+            left: 8,
+            right: 10,
+            bottom: 6,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                SizedBox(
+                  width: 118,
+                  height: 118,
+                  child: Image.asset(
+                    'assets/images/mascot_capybara.png',
+                    fit: BoxFit.contain,
+                    alignment: Alignment.bottomCenter,
+                    filterQuality: FilterQuality.medium,
+                    semanticLabel: 'Capybara mascot',
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: _PixelSpeechBubble(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            greeting,
+                            style: FriendexText.sectionTag(
+                              color: FriendexColors.textPrimary,
+                            ).copyWith(fontSize: 12.5),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            subtitle,
+                            style: FriendexText.bodySecondary(
+                              color: FriendexColors.textSecondary,
+                            ).copyWith(fontSize: 12.5, height: 1.25),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -422,115 +446,63 @@ class _PixelTimeBanner extends StatelessWidget {
   }
 }
 
-class _EveningCafeBannerPainter extends CustomPainter {
-  const _EveningCafeBannerPainter({required this.isDaytime});
+/// Strictly flat-2D stepped-pixel RPG dialogue box with an integrated left-pointing tail.
+class _PixelSpeechBubble extends StatelessWidget {
+  const _PixelSpeechBubble({required this.child});
 
-  final bool isDaytime;
+  final Widget child;
 
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _PixelSpeechBubblePainter(),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 10, 12, 10),
+        child: child,
+      ),
+    );
+  }
+}
+
+class _PixelSpeechBubblePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
+    const tailW = 8.0;
+    const border = 2.5;
+    final boxLeft = tailW;
     final w = size.width;
-    final paint = Paint()..isAntiAlias = false;
+    final h = size.height;
+    final tailMidY = h * 0.56;
 
-    final bands = isDaytime
-        ? const [
-            (0.0, 24.0, Color(0xFF4A8FD1)),
-            (24.0, 20.0, Color(0xFF72B5E8)),
-            (44.0, 14.0, Color(0xFFAAD8F4)),
-            (58.0, 12.0, Color(0xFFF2D08A)),
-            (70.0, 16.0, Color(0xFF4FA866)),
-          ]
-        : const [
-            (0.0, 22.0, Color(0xFF26365C)),
-            (22.0, 20.0, Color(0xFF3B4E7A)),
-            (42.0, 16.0, Color(0xFF8C5E7A)),
-            (58.0, 12.0, Color(0xFFD98A5F)),
-            (70.0, 16.0, Color(0xFF3B6247)),
-          ];
+    final path = Path()
+      ..moveTo(boxLeft + 3, 0)
+      ..lineTo(w - 3, 0)
+      ..lineTo(w, 3)
+      ..lineTo(w, h - 3)
+      ..lineTo(w - 3, h)
+      ..lineTo(boxLeft + 3, h)
+      ..lineTo(boxLeft, h - 3)
+      ..lineTo(boxLeft, tailMidY + 5)
+      ..lineTo(0, tailMidY)
+      ..lineTo(boxLeft, tailMidY - 5)
+      ..lineTo(boxLeft, 3)
+      ..close();
 
-    for (final b in bands) {
-      paint.color = b.$3;
-      canvas.drawRect(Rect.fromLTWH(0, b.$1, w, b.$2), paint);
-    }
+    final fillPaint = Paint()
+      ..color = FriendexColors.card
+      ..style = PaintingStyle.fill;
+    canvas.drawPath(path, fillPaint);
 
-    // Stars or sun/moon
-    if (!isDaytime) {
-      paint.color = const Color(0xFFFDF8EB);
-      for (final pt in const [
-        Offset(156, 10),
-        Offset(198, 18),
-        Offset(244, 12),
-        Offset(278, 22),
-      ]) {
-        if (pt.dx < w - 20) {
-          canvas.drawRect(Rect.fromLTWH(pt.dx, pt.dy, 4, 4), paint);
-        }
-      }
-    }
-    paint.color = isDaytime ? const Color(0xFFFCE09B) : const Color(0xFFF7E29C);
-    canvas.drawRect(Rect.fromLTWH(w - 48, 10, 16, 16), paint);
-
-    // Pixel café silhouette
-    const cafeGrid = [
-      '...RRRRRRRRRR...',
-      '.RRRRRRRRRRRRRR.',
-      'RRRRRRRRRRRRRRRR',
-      '.BWWWWWWWWWWWWB.',
-      '.BWYYYWBBWYYYWB.',
-      '.BWYYYWBBWYYYWB.',
-      '.BWWWWWWWWWWWWB.',
-      '.BWWWWDDDDWWWWB.',
-    ];
-    const cafePal = {
-      'R': Color(0xFFC83E37),
-      'B': Color(0xFF3B170A),
-      'W': Color(0xFFEFE1C1),
-      'Y': Color(0xFFF2B749),
-      'D': Color(0xFF633E2B),
-    };
-    _paintMiniGrid(canvas, cafeGrid, cafePal, 4, w - 134, 44);
-
-    const treeGrid = [
-      '..GGG..',
-      '.GGgGG.',
-      'GGGgGGG',
-      '.GGGGG.',
-      '..TTT..',
-      '..TTT..',
-    ];
-    const treePal = {
-      'G': Color(0xFF2E7341),
-      'g': Color(0xFF4FA866),
-      'T': Color(0xFF633E2B),
-    };
-    _paintMiniGrid(canvas, treeGrid, treePal, 4, 24, 50);
-    _paintMiniGrid(canvas, treeGrid, treePal, 4, 62, 54);
-    _paintMiniGrid(canvas, treeGrid, treePal, 4, w - 42, 52);
-  }
-
-  void _paintMiniGrid(
-    Canvas canvas,
-    List<String> grid,
-    Map<String, Color> pal,
-    double px,
-    double ox,
-    double oy,
-  ) {
-    final p = Paint()..isAntiAlias = false;
-    for (int y = 0; y < grid.length; y++) {
-      final row = grid[y];
-      for (int x = 0; x < row.length; x++) {
-        final col = pal[row[x]];
-        if (col == null) continue;
-        p.color = col;
-        canvas.drawRect(Rect.fromLTWH(ox + x * px, oy + y * px, px, px), p);
-      }
-    }
+    final strokePaint = Paint()
+      ..color = FriendexColors.pixelInk
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = border
+      ..strokeJoin = StrokeJoin.miter;
+    canvas.drawPath(path, strokePaint);
   }
 
   @override
-  bool shouldRepaint(covariant _EveningCafeBannerPainter oldDelegate) =>
-      oldDelegate.isDaytime != isDaytime;
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _BirthdayReminderCard extends StatelessWidget {

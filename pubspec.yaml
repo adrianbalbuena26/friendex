@@ -24,4 +24,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/bg_sky_meadow.jpg
+    - assets/images/mascot_capybara.png
+    - assets/images/mascot_backdrop.jpg
     - google_fonts/
