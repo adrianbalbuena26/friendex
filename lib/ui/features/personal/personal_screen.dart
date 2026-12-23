@@ -428,7 +428,7 @@ class _PersonalScreenState extends State<PersonalScreen> {
               final defaultDt = DateTime(now.year, now.month, now.day, 17, 0);
               final summaryLines = pending
                   .map((b) =>
-                      '- ${b.name}${b.estimatedPrice != null ? " (₱${_fmtPeso(b.estimatedPrice!)})" : ""}${b.note.isNotEmpty ? " — ${b.note}" : ""}')
+                      '- ${b.name}${b.estimatedPrice != null ? " (PHP ${_fmtPeso(b.estimatedPrice!)})" : ""}${b.note.isNotEmpty ? " — ${b.note}" : ""}')
                   .join('\n');
               showCustomCalendarReminderModal(
                 context,
@@ -499,7 +499,7 @@ class _PersonalScreenState extends State<PersonalScreen> {
                               children: [
                                 if (item.estimatedPrice != null)
                                   TypePill(
-                                    label: '₱${_fmtPeso(item.estimatedPrice!)}',
+                                    label: 'PHP ${_fmtPeso(item.estimatedPrice!)}',
                                     backgroundColor: FriendexColors.accentGold,
                                     textColor: FriendexColors.pixelInk,
                                   ),
@@ -544,7 +544,7 @@ class _PersonalScreenState extends State<PersonalScreen> {
                               title: 'Buy: ${item.name}',
                               description: [
                                 if (item.estimatedPrice != null)
-                                  'Budget: ₱${_fmtPeso(item.estimatedPrice!)}',
+                                  'Budget: PHP ${_fmtPeso(item.estimatedPrice!)}',
                                 if (item.note.isNotEmpty) item.note,
                                 'Saved from Friendex What to Buy list.',
                               ].join('\n'),
@@ -690,7 +690,7 @@ class _PersonalScreenState extends State<PersonalScreen> {
                     ),
                     const SizedBox(height: 10),
                     _InputBox(
-                      label: 'ESTIMATED PRICE IN ₱ (OPTIONAL)',
+                      label: 'ESTIMATED PRICE IN PHP (OPTIONAL)',
                       controller: priceCtrl,
                       hint: 'e.g. 250',
                       keyboardType:
@@ -808,11 +808,13 @@ class _PersonalScreenState extends State<PersonalScreen> {
                                 ),
                               ),
                               child: saveToCalendarNow
-                                  ? Text(
-                                      '✓',
-                                      style: FriendexText.badge(
-                                        color: FriendexColors.textInverse,
-                                      ),
+                                  ? PixelArtWidget(
+                                      grid: PixelSprites.checkGreen.grid,
+                                      palette: const {
+                                        'G': FriendexColors.textInverse,
+                                      },
+                                      width: 12,
+                                      height: 10,
                                     )
                                   : null,
                             ),
@@ -851,7 +853,7 @@ class _PersonalScreenState extends State<PersonalScreen> {
                             title: 'Buy: ${created.name}',
                             description: [
                               if (created.estimatedPrice != null)
-                                'Budget: ₱${_fmtPeso(created.estimatedPrice!)}',
+                                'Budget: PHP ${_fmtPeso(created.estimatedPrice!)}',
                               if (created.note.isNotEmpty) created.note,
                               'Saved from Friendex What to Buy list.',
                             ].join('\n'),
@@ -1315,7 +1317,7 @@ class _PersonalScreenState extends State<PersonalScreen> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '₱${_fmtPeso(store.totalIOwe)}',
+                      'PHP ${_fmtPeso(store.totalIOwe)}',
                       style: FriendexText.headingScreen(
                         color: FriendexColors.textCrimson,
                       ),
@@ -1341,7 +1343,7 @@ class _PersonalScreenState extends State<PersonalScreen> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '₱${_fmtPeso(store.totalOwedToMe)}',
+                      'PHP ${_fmtPeso(store.totalOwedToMe)}',
                       style: FriendexText.headingScreen(
                         color: FriendexColors.textEmerald,
                       ),
@@ -1484,7 +1486,7 @@ class _PersonalScreenState extends State<PersonalScreen> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        '₱${_fmtPeso(u.amount)}',
+                        'PHP ${_fmtPeso(u.amount)}',
                         style: FriendexText.headingScreen(
                           color: u.isPaid
                               ? FriendexColors.textMuted
@@ -1500,7 +1502,7 @@ class _PersonalScreenState extends State<PersonalScreen> {
                     children: [
                       Expanded(
                         child: WoodPlankButton(
-                          label: u.isPaid ? 'MARK UNPAID' : 'PAID ✓',
+                          label: u.isPaid ? 'MARK UNPAID' : 'MARK PAID',
                           tone: u.isPaid ? WoodTone.oak : WoodTone.emerald,
                           expand: true,
                           height: 38,
@@ -1521,7 +1523,7 @@ class _PersonalScreenState extends State<PersonalScreen> {
                           context,
                           heading: 'DELETE UTANG?',
                           message:
-                              'Remove ₱${_fmtPeso(u.amount)} (${u.personName}) from your Utang List?',
+                              'Remove PHP ${_fmtPeso(u.amount)} (${u.personName}) from your Utang List?',
                           onConfirm: () => store.deleteUtang(u.id),
                         ),
                       ),
@@ -1674,14 +1676,14 @@ class _PersonalScreenState extends State<PersonalScreen> {
                                   width: 1.5,
                                 ),
                               ),
-                              child: Text('₱$amt', style: FriendexText.badge()),
+                              child: Text('PHP $amt', style: FriendexText.badge()),
                             ),
                           ),
                       ],
                     ),
                     const SizedBox(height: 10),
                     _InputBox(
-                      label: 'CUSTOM AMOUNT (₱) *',
+                      label: 'CUSTOM AMOUNT (PHP) *',
                       controller: amountCtrl,
                       hint: 'e.g. 150',
                       keyboardType:

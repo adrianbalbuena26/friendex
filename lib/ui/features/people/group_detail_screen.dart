@@ -849,12 +849,13 @@ Future<FriendGroup?> showCreateOrEditGroupModal(
                                         ),
                                       ),
                                       child: picked
-                                          ? Text(
-                                              '✓',
-                                              style: FriendexText.badge(
-                                                color:
-                                                    FriendexColors.textInverse,
-                                              ),
+                                          ? PixelArtWidget(
+                                              grid: PixelSprites.checkGreen.grid,
+                                              palette: const {
+                                                'G': FriendexColors.textInverse,
+                                              },
+                                              width: 12,
+                                              height: 10,
                                             )
                                           : null,
                                     ),
