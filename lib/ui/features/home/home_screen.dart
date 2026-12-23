@@ -44,58 +44,54 @@ class HomeScreen extends StatelessWidget {
     final reminderCount = birthdays.length + plans.length;
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
-        // 1. Full-Bleed Borderless Mascot Greeting Hero (flush top, left, right)
+        // 1. Cloud-Sitting Capybara Greeting directly over the unified Home sky background
         _MascotGreetingHero(
           greeting: '${_greetingFor(now)}!',
           subtitle: store.people.isEmpty
               ? '0 people in your Dex · 100% private on this device'
               : '${store.friendsSeenThisWeek} friends seen this week · ${store.people.length} in your Dex',
         ),
+        const SizedBox(height: 12),
 
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Month Recap Cartridge Card
-              PixelWoodFrame(
-                padding: EdgeInsets.zero,
-                clipCavity: true,
-                child: Container(
-                  color: FriendexColors.cardWarm,
-                  padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
-                  child: Row(
+        // Month Recap Cartridge Card
+        PixelWoodFrame(
+          padding: EdgeInsets.zero,
+          clipCavity: true,
+          child: Container(
+            color: FriendexColors.cardWarm,
+            padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${recap.monthShort} RECAP CARTRIDGE',
-                              style: FriendexText.sectionTag(),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${recap.photoCount} photos • ${recap.totalMeetups} meetups • ${recap.bestStreakDays}d streak',
-                              style: FriendexText.caption(),
-                            ),
-                          ],
-                        ),
+                      Text(
+                        '${recap.monthShort} RECAP CARTRIDGE',
+                        style: FriendexText.sectionTag(),
                       ),
-                      const SizedBox(width: 10),
-                      WoodPlankButton(
-                        label: 'OPEN >',
-                        tone: WoodTone.gold,
-                        height: 44,
-                        onPressed: onOpenMonthRecap,
+                      const SizedBox(height: 2),
+                      Text(
+                        '${recap.photoCount} photos • ${recap.totalMeetups} meetups • ${recap.bestStreakDays}d streak',
+                        style: FriendexText.caption(),
                       ),
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
+                const SizedBox(width: 10),
+                WoodPlankButton(
+                  label: 'OPEN >',
+                  tone: WoodTone.gold,
+                  height: 44,
+                  onPressed: onOpenMonthRecap,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
 
         // 2. Birthdays & Plans
         Row(
@@ -360,9 +356,6 @@ class HomeScreen extends StatelessWidget {
             ),
           ],
         ),
-            ],
-          ),
-        ),
       ],
     );
   }
@@ -385,64 +378,46 @@ class _MascotGreetingHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 184,
-      width: double.infinity,
-      child: Stack(
-        fit: StackFit.expand,
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Image.asset(
-            'assets/images/mascot_backdrop.jpg',
-            fit: BoxFit.cover,
-            alignment: Alignment.bottomCenter,
-            filterQuality: FilterQuality.medium,
+          SizedBox(
+            width: 138,
+            height: 128,
+            child: Image.asset(
+              'assets/images/mascot_capybara.png',
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.medium,
+              semanticLabel: 'Capybara mascot sitting on a floating cloud',
+            ),
           ),
-          Positioned(
-            left: 12,
-            right: 14,
-            bottom: 10,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                SizedBox(
-                  width: 122,
-                  height: 122,
-                  child: Image.asset(
-                    'assets/images/mascot_capybara.png',
-                    fit: BoxFit.contain,
-                    alignment: Alignment.bottomCenter,
-                    filterQuality: FilterQuality.medium,
-                    semanticLabel: 'Capybara mascot',
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 18),
-                    child: _PixelSpeechBubble(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            greeting,
-                            style: FriendexText.sectionTag(
-                              color: FriendexColors.textPrimary,
-                            ).copyWith(fontSize: 12.5),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            subtitle,
-                            style: FriendexText.bodySecondary(
-                              color: FriendexColors.textSecondary,
-                            ).copyWith(fontSize: 12.5, height: 1.25),
-                          ),
-                        ],
-                      ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _PixelSpeechBubble(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      greeting,
+                      style: FriendexText.sectionTag(
+                        color: FriendexColors.textPrimary,
+                      ).copyWith(fontSize: 12.5),
                     ),
-                  ),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: FriendexText.bodySecondary(
+                        color: FriendexColors.textSecondary,
+                      ).copyWith(fontSize: 12.5, height: 1.25),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ],

@@ -27,12 +27,13 @@ class SkyScaffold extends StatelessWidget {
           final isDesktopFrame = constraints.maxWidth > 480;
           final content = Stack(
             children: [
-              // Pixel sky, clouds, ocean & meadow main background
+              // Unified pixel sky, matching clouds, ocean & bottom meadow background
               const Positioned.fill(
                 child: Image(
                   image: AssetImage('assets/images/bg_sky_meadow.jpg'),
                   fit: BoxFit.cover,
-                  filterQuality: FilterQuality.none,
+                  alignment: Alignment.bottomCenter,
+                  filterQuality: FilterQuality.medium,
                 ),
               ),
               Column(
