@@ -17,11 +17,6 @@
   <link rel="icon" type="image/png" href="icons/Icon-192.png">
   <link rel="manifest" href="manifest.json">
 
-  <!-- Preload Friendex retro pixel fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-
   <title>Friendex</title>
   <style>
     html, body {
@@ -43,9 +38,10 @@
       gap: 14px;
       background: #C83E37;
       color: #FDF8EB;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 14px;
-      letter-spacing: 1px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 2px;
     }
     .lens {
       width: 44px;
@@ -62,6 +58,13 @@
     <div class="lens"></div>
     <div>FRIENDEX</div>
   </div>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+      });
+    }
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
