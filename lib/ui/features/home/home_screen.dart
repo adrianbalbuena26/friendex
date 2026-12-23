@@ -44,57 +44,58 @@ class HomeScreen extends StatelessWidget {
     final reminderCount = birthdays.length + plans.length;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      padding: const EdgeInsets.only(bottom: 24),
       children: [
-        // 1. Hero Mascot Greeting & Month Recap Cartridge Card
-        PixelWoodFrame(
-          padding: EdgeInsets.zero,
-          clipCavity: true,
+        // 1. Full-Bleed Borderless Mascot Greeting Hero (flush top, left, right)
+        _MascotGreetingHero(
+          greeting: '${_greetingFor(now)}!',
+          subtitle: store.people.isEmpty
+              ? '0 people in your Dex · 100% private on this device'
+              : '${store.friendsSeenThisWeek} friends seen this week · ${store.people.length} in your Dex',
+        ),
+
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _MascotGreetingHero(
-                greeting: '${_greetingFor(now)}!',
-                subtitle: store.people.isEmpty
-                    ? '0 people in your Dex · 100% private on this device'
-                    : '${store.friendsSeenThisWeek} friends seen this week · ${store.people.length} in your Dex',
-              ),
-              Container(height: 2, color: FriendexColors.pixelInk),
-              Container(
-                color: FriendexColors.cardWarm,
-                padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${recap.monthShort} RECAP CARTRIDGE',
-                            style: FriendexText.sectionTag(),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${recap.photoCount} photos • ${recap.totalMeetups} meetups • ${recap.bestStreakDays}d streak',
-                            style: FriendexText.caption(),
-                          ),
-                        ],
+              // Month Recap Cartridge Card
+              PixelWoodFrame(
+                padding: EdgeInsets.zero,
+                clipCavity: true,
+                child: Container(
+                  color: FriendexColors.cardWarm,
+                  padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${recap.monthShort} RECAP CARTRIDGE',
+                              style: FriendexText.sectionTag(),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${recap.photoCount} photos • ${recap.totalMeetups} meetups • ${recap.bestStreakDays}d streak',
+                              style: FriendexText.caption(),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    WoodPlankButton(
-                      label: 'OPEN >',
-                      tone: WoodTone.gold,
-                      height: 44,
-                      onPressed: onOpenMonthRecap,
-                    ),
-                  ],
+                      const SizedBox(width: 10),
+                      WoodPlankButton(
+                        label: 'OPEN >',
+                        tone: WoodTone.gold,
+                        height: 44,
+                        onPressed: onOpenMonthRecap,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 20),
+              const SizedBox(height: 20),
 
         // 2. Birthdays & Plans
         Row(
@@ -359,6 +360,9 @@ class HomeScreen extends StatelessWidget {
             ),
           ],
         ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -382,7 +386,8 @@ class _MascotGreetingHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 170,
+      height: 184,
+      width: double.infinity,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -393,15 +398,15 @@ class _MascotGreetingHero extends StatelessWidget {
             filterQuality: FilterQuality.medium,
           ),
           Positioned(
-            left: 8,
-            right: 10,
-            bottom: 6,
+            left: 12,
+            right: 14,
+            bottom: 10,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 SizedBox(
-                  width: 118,
-                  height: 118,
+                  width: 122,
+                  height: 122,
                   child: Image.asset(
                     'assets/images/mascot_capybara.png',
                     fit: BoxFit.contain,
@@ -410,10 +415,10 @@ class _MascotGreetingHero extends StatelessWidget {
                     semanticLabel: 'Capybara mascot',
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: 6),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
+                    padding: const EdgeInsets.only(bottom: 18),
                     child: _PixelSpeechBubble(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
