@@ -1,9 +1,10 @@
-// Friendex Offline-First PWA Service Worker (v5)
+// Memodex Offline-First PWA Service Worker (v6)
 // Caches the entire Flutter Web shell, self-hosted CanvasKit, bundled Google Fonts
-// static TTFs, unified sky-and-grass background + cloud capybara mascot, AND Google Fonts CDN
-// responses so Press Start 2P, Silkscreen, and Pixelify Sans work identically online and offline.
+// static TTFs, Memodex logo + unified sky-and-grass background + cloud capybara mascot,
+// AND Google Fonts CDN responses so Press Start 2P, Silkscreen, and Pixelify Sans work
+// identically online and offline (including Airplane Mode).
 
-const CACHE_NAME = 'friendex-offline-v5';
+const CACHE_NAME = 'memodex-offline-v6';
 
 const CORE_ASSETS = [
   '/',
@@ -14,12 +15,14 @@ const CORE_ASSETS = [
   '/main.dart.js',
   '/canvaskit/canvaskit.js',
   '/canvaskit/canvaskit.wasm',
+  '/favicon.png',
   '/icons/Icon-192.png',
   '/icons/Icon-512.png',
   '/assets/FontManifest.json',
   '/assets/AssetManifest.bin',
   '/assets/assets/images/bg_sky_meadow.jpg',
   '/assets/assets/images/mascot_capybara.png',
+  '/assets/assets/images/memodex_logo.png',
   '/assets/google_fonts/PressStart2P-Regular.ttf',
   '/assets/google_fonts/Silkscreen-Regular.ttf',
   '/assets/google_fonts/Silkscreen-Bold.ttf',

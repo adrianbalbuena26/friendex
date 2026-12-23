@@ -190,7 +190,7 @@ class _SaveMomentScreenState extends State<SaveMomentScreen> {
             Align(
               alignment: Alignment.centerLeft,
               child: SkyPill(
-                label: 'SAVED TO FRIENDEX & MEMORY LOG',
+                label: 'SAVED TO MEMODEX & MEMORY LOG',
                 backgroundColor: FriendexColors.mintTint,
                 textColor: FriendexColors.textEmerald,
                 leading: PixelArtWidget(

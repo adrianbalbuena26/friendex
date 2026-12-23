@@ -402,7 +402,7 @@ class FriendexStore extends ChangeNotifier {
     );
 
     _moments = [moment, ..._moments];
-    await _persist('SAVED TO FRIENDEX & MEMORY LOG');
+    await _persist('SAVED TO MEMODEX & MEMORY LOG');
     return moment;
   }
 

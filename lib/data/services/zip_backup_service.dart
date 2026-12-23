@@ -31,9 +31,10 @@ class FriendexBackupBundle {
   final Map<String, Uint8List> media;
 }
 
-/// Offline Local ZIP export & import for Friendex (JSON database + photos/QRs).
+/// Offline Local ZIP export & import for Memodex (JSON database + photos/QRs).
 class ZipBackupService {
-  static const _dataFileName = 'friendex_data.json';
+  static const _dataFileName = 'memodex_data.json';
+  static const _legacyDataFileName = 'friendex_data.json';
 
   Uint8List encodeZip(FriendexBackupBundle bundle) {
     final archive = Archive();
@@ -69,7 +70,7 @@ class ZipBackupService {
 
     for (final file in archive.files) {
       if (!file.isFile) continue;
-      if (file.name == _dataFileName) {
+      if (file.name == _dataFileName || file.name == _legacyDataFileName) {
         dataFile = file;
       } else if (file.name.startsWith('media/')) {
         final key = file.name.substring('media/'.length);
@@ -79,7 +80,7 @@ class ZipBackupService {
     }
 
     if (dataFile == null) {
-      throw const FormatException('Invalid Friendex backup: missing friendex_data.json');
+      throw const FormatException('Invalid Memodex backup: missing memodex_data.json');
     }
 
     final jsonMap = jsonDecode(utf8.decode(dataFile.content as List<int>))

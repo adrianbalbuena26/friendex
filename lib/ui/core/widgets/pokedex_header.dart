@@ -14,7 +14,7 @@ class PokedexHeader extends StatelessWidget {
         isFavorite = false,
         onBackPressed = null,
         onFavPressed = null,
-        title = 'FRIENDEX',
+        title = 'MEMODEX',
         subtitle = null,
         rightActionLabel = null,
         onRightActionPressed = null;
@@ -82,7 +82,19 @@ class PokedexHeader extends StatelessWidget {
   Widget _buildHomeRow() {
     return Row(
       children: [
-        const _FlatCyanLens(),
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            border: Border.all(color: FriendexColors.pixelInk, width: 2),
+          ),
+          child: Image.asset(
+            'assets/images/memodex_logo.png',
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.medium,
+            semanticLabel: 'Memodex logo',
+          ),
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -91,7 +103,7 @@ class PokedexHeader extends StatelessWidget {
             children: [
               const _HardwareLeds(),
               const SizedBox(height: 5),
-              Text('FRIENDEX', style: FriendexText.displayBrand()),
+              Text('MEMODEX', style: FriendexText.displayBrand()),
             ],
           ),
         ),
@@ -233,54 +245,6 @@ class PokedexHeader extends StatelessWidget {
 }
 
 enum _HeaderMode { home, detail, modal }
-
-class _FlatCyanLens extends StatelessWidget {
-  const _FlatCyanLens();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 38,
-      height: 38,
-      decoration: BoxDecoration(
-        color: FriendexColors.card,
-        shape: BoxShape.circle,
-        border: Border.all(color: FriendexColors.pixelInk, width: 2),
-      ),
-      alignment: Alignment.center,
-      child: Container(
-        width: 28,
-        height: 28,
-        decoration: const BoxDecoration(
-          color: FriendexColors.hardwareLensRing,
-          shape: BoxShape.circle,
-        ),
-        alignment: Alignment.center,
-        child: Stack(
-          children: [
-            Container(
-              width: 22,
-              height: 22,
-              decoration: const BoxDecoration(
-                color: FriendexColors.hardwareLens,
-                shape: BoxShape.circle,
-              ),
-            ),
-            Positioned(
-              left: 4,
-              top: 3,
-              child: Container(
-                width: 5,
-                height: 5,
-                color: Colors.white,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 class _HardwareLeds extends StatelessWidget {
   const _HardwareLeds({this.cyanFirst = false});

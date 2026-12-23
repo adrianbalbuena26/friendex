@@ -153,11 +153,11 @@ class _PersonalScreenState extends State<PersonalScreen> {
               plan: p,
               onAddToCalendar: () => showCustomCalendarReminderModal(
                 context,
-                uid: 'friendex-personal-${p.id}',
+                uid: 'memodex-personal-${p.id}',
                 title: p.title,
                 description: p.notes.isNotEmpty
                     ? p.notes
-                    : 'Personal plan saved in Friendex.',
+                    : 'Personal plan saved in Memodex.',
                 initialEventDateTime: p.dueDateTime,
                 initialReminderDateTime:
                     p.dueDateTime.subtract(const Duration(hours: 1)),
@@ -166,11 +166,11 @@ class _PersonalScreenState extends State<PersonalScreen> {
               ),
               onRemindMe: () => showCustomCalendarReminderModal(
                 context,
-                uid: 'friendex-remind-${p.id}',
+                uid: 'memodex-remind-${p.id}',
                 title: 'Reminder: ${p.title}',
                 description: p.notes.isNotEmpty
                     ? p.notes
-                    : 'Personal reminder set from Friendex.',
+                    : 'Personal reminder set from Memodex.',
                 initialEventDateTime: p.dueDateTime,
                 initialReminderDateTime: p.dueDateTime,
                 modalHeading: 'REMIND ME (CUSTOM ALERT)',
@@ -432,7 +432,7 @@ class _PersonalScreenState extends State<PersonalScreen> {
                   .join('\n');
               showCustomCalendarReminderModal(
                 context,
-                uid: 'friendex-buylist-${now.millisecondsSinceEpoch}',
+                uid: 'memodex-buylist-${now.millisecondsSinceEpoch}',
                 title: 'Shopping List (${pending.length} items)',
                 description: 'What to Buy:\n$summaryLines',
                 initialEventDateTime: defaultDt.isBefore(now)
@@ -540,13 +540,13 @@ class _PersonalScreenState extends State<PersonalScreen> {
                                 DateTime(now.year, now.month, now.day + 1, 10, 0);
                             showCustomCalendarReminderModal(
                               context,
-                              uid: 'friendex-buy-${item.id}',
+                              uid: 'memodex-buy-${item.id}',
                               title: 'Buy: ${item.name}',
                               description: [
                                 if (item.estimatedPrice != null)
                                   'Budget: PHP ${_fmtPeso(item.estimatedPrice!)}',
                                 if (item.note.isNotEmpty) item.note,
-                                'Saved from Friendex What to Buy list.',
+                                'Saved from Memodex What to Buy list.',
                               ].join('\n'),
                               initialEventDateTime: dt,
                               initialReminderDateTime: dt,
@@ -849,13 +849,13 @@ class _PersonalScreenState extends State<PersonalScreen> {
                         );
                         if (saveToCalendarNow) {
                           await store.exportCustomCalendarEvent(
-                            uid: 'friendex-buy-${created.id}',
+                            uid: 'memodex-buy-${created.id}',
                             title: 'Buy: ${created.name}',
                             description: [
                               if (created.estimatedPrice != null)
                                 'Budget: PHP ${_fmtPeso(created.estimatedPrice!)}',
                               if (created.note.isNotEmpty) created.note,
-                              'Saved from Friendex What to Buy list.',
+                              'Saved from Memodex What to Buy list.',
                             ].join('\n'),
                             eventDateTime: reminderDt,
                             reminderDateTime: reminderDt,
@@ -964,7 +964,7 @@ class _PersonalScreenState extends State<PersonalScreen> {
                                 context,
                                 heading: 'DELETE QR CODE?',
                                 message:
-                                    'Remove your ${qr.platform} QR code from Friendex?',
+                                    'Remove your ${qr.platform} QR code from Memodex?',
                                 onConfirm: () => store.deleteSocialQr(qr.id),
                               ),
                               child: Padding(

@@ -123,11 +123,11 @@ class HomeScreen extends StatelessWidget {
                 final eventDt = DateTime(year, bday.month, bday.day, 9, 0);
                 showCustomCalendarReminderModal(
                   context,
-                  uid: 'friendex-bday-${person.id}',
+                  uid: 'memodex-bday-${person.id}',
                   title: "${person.name}'s Birthday",
                   description: person.favoriteCake.isNotEmpty
                       ? 'Favorite cake: ${person.favoriteCake}'
-                      : 'Remembered via Friendex',
+                      : 'Remembered via Memodex',
                   initialEventDateTime: eventDt,
                   initialReminderDateTime:
                       eventDt.subtract(const Duration(days: 1)),
@@ -166,9 +166,9 @@ class HomeScreen extends StatelessWidget {
                 );
                 showCustomCalendarReminderModal(
                   context,
-                  uid: 'friendex-plan-${plan.id}',
+                  uid: 'memodex-plan-${plan.id}',
                   title: '${plan.title}$who',
-                  description: 'Plan created in Friendex (100% local).',
+                  description: 'Plan created in Memodex (100% local).',
                   initialEventDateTime: eventDt,
                   initialReminderDateTime:
                       eventDt.subtract(const Duration(days: 1)),
@@ -955,7 +955,7 @@ Future<void> showZipBackupModal(BuildContext context) async {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'Everything in Friendex stays 100% private in your browser’s local IndexedDB. Export a .zip bundle anytime to save your people, moments, and photos offline.',
+                      'Everything in Memodex stays 100% private in your browser’s local IndexedDB. Export a .zip bundle anytime to save your people, moments, and photos offline.',
                       style: FriendexText.bodySecondary(
                         color: FriendexColors.textSecondary,
                       ),

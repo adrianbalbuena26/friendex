@@ -407,7 +407,7 @@ class FriendexRepository {
         '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
     await webIo.downloadBinaryFile(
       bytes: bytes,
-      fileName: 'friendex-backup-$stamp.zip',
+      fileName: 'memodex-backup-$stamp.zip',
       mimeType: 'application/zip',
     );
   }
@@ -463,7 +463,7 @@ class FriendexRepository {
     final slug = title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-');
     await webIo.downloadTextFile(
       content: content,
-      fileName: 'friendex-$slug.ics',
+      fileName: 'memodex-$slug.ics',
       mimeType: 'text/calendar;charset=utf-8',
     );
   }
@@ -474,7 +474,7 @@ class FriendexRepository {
     final slug = person.name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-');
     await webIo.downloadTextFile(
       content: content,
-      fileName: 'friendex-birthday-$slug.ics',
+      fileName: 'memodex-birthday-$slug.ics',
       mimeType: 'text/calendar;charset=utf-8',
     );
   }
@@ -487,7 +487,7 @@ class FriendexRepository {
     final content = ics.buildPlanEvent(plan, person: person, group: group);
     await webIo.downloadTextFile(
       content: content,
-      fileName: 'friendex-plan-${plan.id}.ics',
+      fileName: 'memodex-plan-${plan.id}.ics',
       mimeType: 'text/calendar;charset=utf-8',
     );
   }

@@ -1,5 +1,5 @@
 name: friendex
-description: Friendex — Private, 100% local on-device Pokédex for the people in your life.
+description: Memodex — Private, 100% local on-device Pokédex for your people, memories, and personal life.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -25,4 +25,5 @@ flutter:
   assets:
     - assets/images/bg_sky_meadow.jpg
     - assets/images/mascot_capybara.png
+    - assets/images/memodex_logo.png
     - google_fonts/

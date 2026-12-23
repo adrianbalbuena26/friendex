@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="./docs/images/banner.png" alt="Friendex — A 100% Private, Offline-First Pokédex for the People in Your Life" width="100%" />
+  <img src="./docs/images/banner.png" alt="Memodex — A 100% Private, Offline-First Pokédex for Your People, Memories, and Personal Life" width="100%" />
 </p>
 
-<h1 align="center">Friendex</h1>
+<h1 align="center">Memodex</h1>
 
 <p align="center">
   <strong>A 100% private, offline-first Pokédex for the people in your life — plus your personal plans, buy list, social QRs, and utang tracker.</strong>
 </p>
 
 <p align="center">
-  Built with <strong>Flutter Web (PWA)</strong> &amp; <strong>Dart</strong> in a strictly flat 2D retro RPG × Stardew wooden-frame aesthetic. Zero cloud sync, zero phonebook import, zero accounts — everything stays privately inside your own phone's local IndexedDB storage.
+  Built with <strong>Flutter Web (PWA)</strong> &amp; <strong>Dart</strong> in a strictly flat 2D retro RPG × Stardew wooden-frame aesthetic with a custom pixel-art capybara companion. Zero cloud sync, zero phonebook import, zero accounts — everything stays privately inside your own phone's local IndexedDB storage.
 </p>
 
 ---
@@ -20,7 +20,7 @@
   <tr>
     <td align="center" width="33%">
       <img src="./docs/images/preview_home.png" alt="Home Screen" width="240" /><br />
-      <strong>Home — Birthdays &amp; Plans</strong>
+      <strong>Home — Capybara Mascot &amp; Plans</strong>
     </td>
     <td align="center" width="33%">
       <img src="./docs/images/preview_friends.png" alt="Friends & Circle of Friends" width="240" /><br />
@@ -52,15 +52,16 @@
 ## Features
 
 ### 1. Home
-- **Time-of-day pixel sky banner** (morning / afternoon / evening) and **Month Recap Cartridge** launcher.
+- **Cloud-Sitting Capybara Mascot & Unified Sky-to-Grass Background**: A Pokémon-style pixel-art capybara sits in a floating cloud over a single seamless sky, matching clouds, ocean, and grass backdrop — greeting you by time of day via a flat-2D RPG dialogue box.
+- **Month Recap Cartridge**: Quick launcher for your 5-slide monthly memories & stats deck.
 - **Birthdays & Plans**:
   - **`SAVE TO CALENDAR`** with a custom **Event Date & Time** + **Custom Reminder Date & Time** picker (generates an offline `.ics` file for native iPhone/Android Calendar pop-up alerts).
   - **`DONE`** button to clear finished plans or mark a birthday celebrated for the current year (auto-returns next year).
   - **`DEL`** button to cancel/remove unneeded plans.
-- **Favorites** 3-up quick cards, **Recent Memories** (with clickable photos), and one-tap **Local `.zip` Backup & Restore** in the top Pokédex header.
+- **Favorites** 3-up quick cards, **Recent Memories** (with clickable photos), and one-tap **Local `.zip` Backup & Restore** in the top Pokédex header (featuring the Memodex capybara badge logo).
 
 ### 2. Friends & Circle of Friends
-- **Circle of Friends (Groups)**: Select people from Friendex to create named circles (e.g. *Coffee Crew*, *College Barkada*, *Family*), assign badge colors, set group **Plans**, and log **Moments** specifically for that group.
+- **Circle of Friends (Groups)**: Select people from Memodex to create named circles (e.g. *Coffee Crew*, *College Barkada*, *Family*), assign badge colors, set group **Plans**, and log **Moments** specifically for that group.
 - **Friends Directory**: Live search across names, cakes, likes, traits, and signature moves, filter by Type tags, sort by Recent / Meetups / Streak / Dex #, and **`DEL`** button (with confirmation) to remove an entry.
 - **RPG Friend Stats Card**:
   - Direct **Upload / Take Photo** displayed cleanly as-is (stored locally on-device).
@@ -87,15 +88,15 @@
 ```mermaid
 flowchart TB
     subgraph PWA["Offline-First PWA Shell (Vercel Static Hosting)"]
-        HTML["web/index.html"]
+        HTML["web/index.html + Memodex Logo Icons"]
         BOOT["web/flutter_bootstrap.js<br/>(Custom Loader, No Self-Unregister SW)"]
-        SW["web/sw.js (friendex-offline-v3)<br/>Cache-First Assets + Nav Fallback"]
+        SW["web/sw.js (memodex-offline-v6)<br/>Cache-First Assets + Nav Fallback"]
         ENGINE["Self-Hosted CanvasKit<br/>(--no-web-resources-cdn)"]
         FONTS["Google Fonts CDN +<br/>Bundled Static TTFs (google_fonts/)"]
     end
 
     subgraph UI["Presentation Layer (lib/ui/)"]
-        HOME["HomeScreen<br/>Birthdays & Plans, Recap"]
+        HOME["HomeScreen<br/>Cloud Capybara, Birthdays & Plans"]
         FRIENDS["PeopleListScreen<br/>Friends & Circle of Friends"]
         DETAIL["PersonDetailScreen &<br/>GroupDetailScreen"]
         TIMELINE["TimelineScreen<br/>Week Strip & Memory Log"]
@@ -105,16 +106,16 @@ flowchart TB
     end
 
     subgraph STATE["State & Domain Layer"]
-        STORE["FriendexStore (ChangeNotifier)<br/>+ FriendexScope (InheritedNotifier)"]
+        STORE["App Store (ChangeNotifier)<br/>+ InheritedNotifier Scope"]
         MODELS["Domain Models<br/>Person, FriendGroup, Moment,<br/>FollowUpReminder, PersonalModels"]
     end
 
     subgraph DATA["On-Device Data Layer (lib/data/)"]
-        REPO["FriendexRepository<br/>Meetup/Streak Engine & Persistence"]
+        REPO["Local Repository<br/>Meetup/Streak Engine & Persistence"]
         IDB["LocalDbService (idb_shim)<br/>IndexedDB: state + media stores"]
         ICS["IcsService<br/>RFC 5545 Timed .ics Alerts"]
         ZIP["ZipBackupService (archive)<br/>Offline .zip JSON + Media"]
-        IMG["PixelatorService (image)<br/>Square Avatar & Photo Compression"]
+        IMG["Image Service (image)<br/>Square Avatar & Photo Compression"]
         WEBIO["WebIoService (package:web)<br/>Browser File Picker & Downloads"]
     end
 
@@ -138,15 +139,15 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-    USER["User on iPhone / Android / Desktop"] --> APP["Friendex Flutter Web PWA"]
+    USER["User on iPhone / Android / Desktop"] --> APP["Memodex Flutter Web PWA"]
 
-    APP -->|"Save Friends, Circles,<br/>Memories, Plans, QRs, Utang"| IDB[("Device IndexedDB<br/>friendex_local_db")]
+    APP -->|"Save Friends, Circles,<br/>Memories, Plans, QRs, Utang"| IDB[("Device IndexedDB<br/>100% Local On-Device")]
     IDB -->|"Instant Offline Read"| APP
 
     APP -->|"Save to Calendar / Remind Me<br/>(Custom Date & Time)"| ICS["Local .ics File"]
     ICS -->|"Native Pop-Up Alerts"| CAL["iPhone / Android Calendar"]
 
-    APP -->|"Export / Restore ZIP"| ZIP["Local friendex-backup.zip<br/>(JSON + Photos + QRs)"]
+    APP -->|"Export / Restore ZIP"| ZIP["Local memodex-backup.zip<br/>(JSON + Photos + QRs)"]
 
     VERCEL["Vercel CDN"] -.->|"Serves static app files ONLY<br/>(Zero user data ever sent)"| SW["Service Worker Cache<br/>(Airplane Mode Ready)"]
     SW --> APP
@@ -163,17 +164,17 @@ flowchart LR
 | **Media & Packaging** | `image` (photo compression & square avatar crop), `archive` (`.zip` backup/restore), `web` (`dart:js_interop` file I/O) |
 | **Typography (Online + Offline)** | `google_fonts` (`Press Start 2P`, `Silkscreen`, `Pixelify Sans`) with exact static `.ttf` weights bundled in `google_fonts/` & cached by `sw.js` |
 | **Offline PWA Engine** | Custom `web/sw.js` + `web/flutter_bootstrap.js` + self-hosted CanvasKit (`--no-web-resources-cdn`) |
-| **UI/UX Design** | Designed in **Figma** — strictly flat 2D (zero drop shadows), Pokédex hardware header, Stardew wooden-gold `PixelWoodFrame`, honey-oak `WoodSignboard` & `WoodPlankButton` |
+| **UI/UX & Mascot** | Strictly flat 2D (zero drop shadows), Pokédex hardware header with custom Capybara Badge Logo, cloud-sitting Capybara mascot over unified sky-and-grass backdrop, Stardew wooden-gold `PixelWoodFrame`, honey-oak `WoodSignboard` & `WoodPlankButton` |
 | **Hosting** | Static deployment on **Vercel** (`vercel.json`) |
 
 ---
 
 ## Install & Use Offline on Your Phone
 
-1. Open your deployed Friendex Vercel URL in **Safari** (iPhone) or **Chrome** (Android) while online.
-2. Wait ~3 seconds for the app to finish loading, then **refresh once** while online so `sw.js` caches CanvasKit, bundled fonts, and assets.
+1. Open your deployed **Memodex** Vercel URL in **Safari** (iPhone) or **Chrome** (Android) while online.
+2. Wait ~3 seconds for the app to finish loading, then **refresh once** while online so `sw.js` caches CanvasKit, bundled fonts, logo, mascot, and assets.
 3. Tap **Share → Add to Home Screen** (iPhone Safari) or **Install App** (Android Chrome).
-4. Open Friendex from your Home Screen once while online — after that, it opens and runs **100% offline (even in Airplane Mode)**.
+4. Open **Memodex** from your Home Screen once while online — after that, it opens and runs **100% offline (even in Airplane Mode)**.
 
 *(Use the **ZIP** button in the top bar anytime to save an offline backup of all your entries, photos, and QR codes.)*
 

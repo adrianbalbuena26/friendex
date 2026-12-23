@@ -1,12 +1,12 @@
 {
-  "name": "Friendex",
-  "short_name": "Friendex",
+  "name": "Memodex",
+  "short_name": "Memodex",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#77C5F6",
   "theme_color": "#C83E37",
-  "description": "Private, 100% local on-device Pokédex for remembering the people in your life.",
+  "description": "Private, 100% local on-device Pokédex for remembering your people, memories, and personal life.",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [

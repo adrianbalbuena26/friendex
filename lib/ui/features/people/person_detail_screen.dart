@@ -341,11 +341,11 @@ class PersonDetailScreen extends StatelessWidget {
                                 DateTime(year, bday.month, bday.day, 9, 0);
                             showCustomCalendarReminderModal(
                               context,
-                              uid: 'friendex-bday-${person.id}',
+                              uid: 'memodex-bday-${person.id}',
                               title: "${person.name}'s Birthday",
                               description: person.favoriteCake.isNotEmpty
                                   ? 'Favorite cake: ${person.favoriteCake}'
-                                  : 'Remembered via Friendex',
+                                  : 'Remembered via Memodex',
                               initialEventDateTime: eventDt,
                               initialReminderDateTime:
                                   eventDt.subtract(const Duration(days: 1)),
@@ -607,9 +607,9 @@ class PersonDetailScreen extends StatelessWidget {
                               );
                               showCustomCalendarReminderModal(
                                 context,
-                                uid: 'friendex-plan-${plan.id}',
+                                uid: 'memodex-plan-${plan.id}',
                                 title: '${plan.title} (${person.name})',
-                                description: 'Plan created in Friendex.',
+                                description: 'Plan created in Memodex.',
                                 initialEventDateTime: eventDt,
                                 initialReminderDateTime:
                                     eventDt.subtract(const Duration(days: 1)),

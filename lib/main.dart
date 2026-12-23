@@ -54,7 +54,7 @@ class _FriendexAppState extends State<FriendexApp> {
     return FriendexScope(
       store: _store,
       child: MaterialApp(
-        title: 'Friendex',
+        title: 'Memodex',
         debugShowCheckedModeBanner: false,
         theme: buildFriendexTheme(),
         home: const _FriendexShell(),
@@ -133,7 +133,7 @@ class _FriendexShellState extends State<_FriendexShell> {
         header: const PokedexHeader.home(onZipPressed: null),
         body: Center(
           child: PixelWoodFrame(
-            child: Text('LOADING FRIENDEX...', style: FriendexText.headingCard()),
+            child: Text('LOADING MEMODEX...', style: FriendexText.headingCard()),
           ),
         ),
       );

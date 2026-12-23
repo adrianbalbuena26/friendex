@@ -136,7 +136,7 @@ class GroupDetailScreen extends StatelessWidget {
                       const SizedBox(height: 8),
                       if (members.isEmpty)
                         Text(
-                          'No members selected yet. Tap EDIT to add people from your Friendex.',
+                          'No members selected yet. Tap EDIT to add people from your Memodex.',
                           style: FriendexText.bodySecondary(
                             color: FriendexColors.textSecondary,
                           ),
@@ -262,9 +262,9 @@ class GroupDetailScreen extends StatelessWidget {
                   );
                   showCustomCalendarReminderModal(
                     context,
-                    uid: 'friendex-plan-${plan.id}',
+                    uid: 'memodex-plan-${plan.id}',
                     title: '${plan.title} (${group.name})',
-                    description: 'Group plan created in Friendex.',
+                    description: 'Group plan created in Memodex.',
                     initialEventDateTime: eventDt,
                     initialReminderDateTime:
                         eventDt.subtract(const Duration(days: 1)),
@@ -340,7 +340,7 @@ class GroupDetailScreen extends StatelessWidget {
                 Text('DELETE CIRCLE?', style: FriendexText.headingCard()),
                 const SizedBox(height: 8),
                 Text(
-                  'Delete "${group.name}"? People and saved memories stay in your Friendex; group-only plans will be removed.',
+                  'Delete "${group.name}"? People and saved memories stay in your Memodex; group-only plans will be removed.',
                   style: FriendexText.bodySecondary(
                     color: FriendexColors.textSecondary,
                   ),
@@ -746,7 +746,7 @@ Future<FriendGroup?> showCreateOrEditGroupModal(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'SELECT PEOPLE FROM FRIENDEX',
+                      'SELECT PEOPLE FROM MEMODEX',
                       style: FriendexText.badge(
                         color: FriendexColors.textSecondary,
                       ),
@@ -773,7 +773,7 @@ Future<FriendGroup?> showCreateOrEditGroupModal(
                             ),
                           ),
                           child: Text(
-                            'Your Friendex has no people yet. Add people first, then group them into circles!',
+                            'Your Memodex has no people yet. Add people first, then group them into circles!',
                             style: FriendexText.bodySecondary(
                               color: FriendexColors.textSecondary,
                             ),

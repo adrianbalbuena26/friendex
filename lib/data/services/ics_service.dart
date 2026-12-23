@@ -33,7 +33,7 @@ class IcsService {
     return [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//Friendex//Local PWA//EN',
+      'PRODID:-//Memodex//Local PWA//EN',
       'CALSCALE:GREGORIAN',
       'BEGIN:VEVENT',
       'UID:$uid@local',
@@ -66,21 +66,21 @@ class IcsService {
     final nextDay = target.add(const Duration(days: 1));
     final cakeNote = person.favoriteCake.isNotEmpty
         ? 'Favorite cake: ${person.favoriteCake}'
-        : 'Remembered via Friendex';
+        : 'Remembered via Memodex';
 
     return [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//Friendex//Local PWA//EN',
+      'PRODID:-//Memodex//Local PWA//EN',
       'CALSCALE:GREGORIAN',
       'BEGIN:VEVENT',
-      'UID:friendex-bday-${person.id}@local',
+      'UID:memodex-bday-${person.id}@local',
       'DTSTAMP:${_utcStamp(DateTime.now())}',
       'DTSTART;VALUE=DATE:${_dateOnly(target)}',
       'DTEND;VALUE=DATE:${_dateOnly(nextDay)}',
       'RRULE:FREQ=YEARLY',
       'SUMMARY:${_escape("${person.name}'s Birthday")}',
-      'DESCRIPTION:${_escape("$cakeNote\\nSaved privately on your phone with Friendex.")}',
+      'DESCRIPTION:${_escape("$cakeNote\\nSaved privately on your phone with Memodex.")}',
       'BEGIN:VALARM',
       'TRIGGER:-P5D',
       'ACTION:DISPLAY',
@@ -115,15 +115,15 @@ class IcsService {
     return [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//Friendex//Local PWA//EN',
+      'PRODID:-//Memodex//Local PWA//EN',
       'CALSCALE:GREGORIAN',
       'BEGIN:VEVENT',
-      'UID:friendex-plan-${plan.id}@local',
+      'UID:memodex-plan-${plan.id}@local',
       'DTSTAMP:${_utcStamp(DateTime.now())}',
       'DTSTART;VALUE=DATE:${_dateOnly(day)}',
       'DTEND;VALUE=DATE:${_dateOnly(nextDay)}',
       'SUMMARY:${_escape("${plan.title}$who")}',
-      'DESCRIPTION:${_escape("Plan created in Friendex (100% local).")}',
+      'DESCRIPTION:${_escape("Plan created in Memodex (100% local).")}',
       'BEGIN:VALARM',
       'TRIGGER:-P5D',
       'ACTION:DISPLAY',

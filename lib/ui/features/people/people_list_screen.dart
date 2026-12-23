@@ -104,7 +104,7 @@ class _PeopleListScreenState extends State<PeopleListScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('FRIENDEX', style: FriendexText.headingScreen()),
+                    Text('MEMODEX', style: FriendexText.headingScreen()),
                     Text(
                       '${store.people.length} entries  •  ${store.groups.length} circles',
                       style: FriendexText.caption(),
@@ -310,7 +310,7 @@ class _PeopleListScreenState extends State<PeopleListScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'START YOUR FRIENDEX',
+                            'START YOUR MEMODEX',
                             style: FriendexText.headingCard(),
                           ),
                           const SizedBox(height: 2),
@@ -572,7 +572,7 @@ class _PeopleListScreenState extends State<PeopleListScreen> {
                         ),
                         const SizedBox(height: 14),
                         WoodPlankButton(
-                          label: 'ADD TO FRIENDEX',
+                          label: 'ADD TO MEMODEX',
                           tone: WoodTone.crimson,
                           expand: true,
                           height: 46,
