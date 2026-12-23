@@ -1,8 +1,9 @@
-// Friendex Offline-First PWA Service Worker (v2)
-// Caches the entire Flutter Web shell, self-hosted CanvasKit, bundled pixel
-// fonts, icons, and background image so Friendex launches in Airplane Mode.
+// Friendex Offline-First PWA Service Worker (v3)
+// Caches the entire Flutter Web shell, self-hosted CanvasKit, bundled Google Fonts
+// static TTFs, AND Google Fonts CDN responses so Press Start 2P, Silkscreen,
+// and Pixelify Sans work identically online and offline (including Airplane Mode).
 
-const CACHE_NAME = 'friendex-offline-v2';
+const CACHE_NAME = 'friendex-offline-v3';
 
 const CORE_ASSETS = [
   '/',
@@ -18,10 +19,18 @@ const CORE_ASSETS = [
   '/assets/FontManifest.json',
   '/assets/AssetManifest.bin',
   '/assets/assets/images/bg_sky_meadow.jpg',
-  '/assets/assets/fonts/PressStart2P-Regular.ttf',
-  '/assets/assets/fonts/Silkscreen-Regular.ttf',
-  '/assets/assets/fonts/Silkscreen-Bold.ttf',
-  '/assets/assets/fonts/PixelifySans.ttf',
+  '/assets/google_fonts/PressStart2P-Regular.ttf',
+  '/assets/google_fonts/Silkscreen-Regular.ttf',
+  '/assets/google_fonts/Silkscreen-Bold.ttf',
+  '/assets/google_fonts/PixelifySans-Regular.ttf',
+  '/assets/google_fonts/PixelifySans-Medium.ttf',
+  '/assets/google_fonts/PixelifySans-SemiBold.ttf',
+  '/assets/google_fonts/PixelifySans-Bold.ttf',
+];
+
+const FONT_ORIGINS = [
+  'https://fonts.googleapis.com',
+  'https://fonts.gstatic.com',
 ];
 
 self.addEventListener('install', (event) => {
@@ -62,13 +71,35 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  const isSameOrigin = url.origin === self.location.origin;
+  const isGoogleFonts = FONT_ORIGINS.includes(url.origin);
+
+  if (!isSameOrigin && !isGoogleFonts) return;
 
   // Never intercept the service worker script itself
-  if (url.pathname === '/sw.js') return;
+  if (isSameOrigin && url.pathname === '/sw.js') return;
 
-  // For page navigations (including iOS Home Screen launch at '/'),
-  // try network first to pick up updates, and fall back to cached '/' or '/index.html'.
+  // Cache Google Fonts CDN CSS & font binaries (cache-first with refresh)
+  if (isGoogleFonts) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(req);
+        const networkPromise = fetch(req)
+          .then((resp) => {
+            if (resp && (resp.ok || resp.type === 'opaque')) {
+              cache.put(req, resp.clone());
+            }
+            return resp;
+          })
+          .catch(() => cached);
+        return cached || networkPromise;
+      })
+    );
+    return;
+  }
+
+  // Page navigations (including iOS Home Screen launch at '/'):
+  // Network-first to pick up deploys, instant fallback to cached '/' or '/index.html'.
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// Friendex Design System Tokens — strictly flat 2D, ZERO shadows,
 /// Pokédex hardware × Stardew wooden-gold frames × wooden plank UI.
-/// All 3 retro pixel fonts are bundled locally in assets/fonts/ for 100% offline use.
+/// Uses official Google Fonts (Press Start 2P, Silkscreen, Pixelify Sans) with
+/// static Google Fonts CDN TTFs bundled in `google_fonts/` for 100% offline + online parity.
 abstract final class FriendexColors {
   // Pokédex Hardware
   static const Color hardwareShell = Color(0xFFC83E37);
@@ -80,8 +82,7 @@ abstract final class FriendexColors {
 
 abstract final class FriendexText {
   static TextStyle displayBrand({Color color = FriendexColors.textInverse}) =>
-      TextStyle(
-        fontFamily: 'PressStart2P',
+      GoogleFonts.pressStart2p(
         fontSize: 15,
         height: 1.35,
         letterSpacing: 0.5,
@@ -89,8 +90,7 @@ abstract final class FriendexText {
       );
 
   static TextStyle entryNumber({Color color = FriendexColors.textInverse}) =>
-      TextStyle(
-        fontFamily: 'PressStart2P',
+      GoogleFonts.pressStart2p(
         fontSize: 10,
         height: 1.4,
         letterSpacing: 0.5,
@@ -98,8 +98,7 @@ abstract final class FriendexText {
       );
 
   static TextStyle headingScreen({Color color = FriendexColors.textPrimary}) =>
-      TextStyle(
-        fontFamily: 'Silkscreen',
+      GoogleFonts.silkscreen(
         fontSize: 16,
         fontWeight: FontWeight.w700,
         height: 1.25,
@@ -107,8 +106,7 @@ abstract final class FriendexText {
       );
 
   static TextStyle headingCard({Color color = FriendexColors.textPrimary}) =>
-      TextStyle(
-        fontFamily: 'Silkscreen',
+      GoogleFonts.silkscreen(
         fontSize: 13,
         fontWeight: FontWeight.w700,
         height: 1.25,
@@ -116,8 +114,7 @@ abstract final class FriendexText {
       );
 
   static TextStyle sectionTag({Color color = FriendexColors.pixelInk}) =>
-      TextStyle(
-        fontFamily: 'Silkscreen',
+      GoogleFonts.silkscreen(
         fontSize: 10,
         fontWeight: FontWeight.w700,
         height: 1.2,
@@ -126,8 +123,7 @@ abstract final class FriendexText {
       );
 
   static TextStyle badge({Color color = FriendexColors.textPrimary}) =>
-      TextStyle(
-        fontFamily: 'Silkscreen',
+      GoogleFonts.silkscreen(
         fontSize: 9,
         fontWeight: FontWeight.w400,
         height: 1.2,
@@ -136,8 +132,7 @@ abstract final class FriendexText {
       );
 
   static TextStyle bodyPrimary({Color color = FriendexColors.textPrimary}) =>
-      TextStyle(
-        fontFamily: 'PixelifySans',
+      GoogleFonts.pixelifySans(
         fontSize: 15,
         fontWeight: FontWeight.w600,
         height: 1.4,
@@ -145,8 +140,7 @@ abstract final class FriendexText {
       );
 
   static TextStyle bodySecondary({Color color = FriendexColors.textPrimary}) =>
-      TextStyle(
-        fontFamily: 'PixelifySans',
+      GoogleFonts.pixelifySans(
         fontSize: 14,
         fontWeight: FontWeight.w400,
         height: 1.42,
@@ -154,8 +148,7 @@ abstract final class FriendexText {
       );
 
   static TextStyle caption({Color color = FriendexColors.textSecondary}) =>
-      TextStyle(
-        fontFamily: 'PixelifySans',
+      GoogleFonts.pixelifySans(
         fontSize: 12,
         fontWeight: FontWeight.w400,
         height: 1.35,
@@ -167,7 +160,6 @@ ThemeData buildFriendexTheme() {
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
-    fontFamily: 'PixelifySans',
     scaffoldBackgroundColor: FriendexColors.screenBg,
     colorScheme: const ColorScheme.light(
       primary: FriendexColors.hardwareShell,
@@ -192,10 +184,9 @@ ThemeData buildFriendexTheme() {
     ),
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,
-    textTheme: ThemeData.light().textTheme.apply(
-          fontFamily: 'PixelifySans',
-          bodyColor: FriendexColors.textPrimary,
-          displayColor: FriendexColors.textPrimary,
-        ),
+    textTheme: GoogleFonts.pixelifySansTextTheme().apply(
+      bodyColor: FriendexColors.textPrimary,
+      displayColor: FriendexColors.textPrimary,
+    ),
   );
 }
