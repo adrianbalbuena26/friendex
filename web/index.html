@@ -60,9 +60,7 @@
   </div>
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
-      });
+      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
     }
   </script>
   <script src="flutter_bootstrap.js" async></script>

@@ -1,7 +1,8 @@
 {
   "name": "Friendex",
   "short_name": "Friendex",
-  "start_url": ".",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#77C5F6",
   "theme_color": "#C83E37",
